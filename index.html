@@ -125,7 +125,7 @@ function step(dt){
  const y=yr();if(y>S.yr){S.yr=y;S.hist.push([y,S.p.length]);if(S.hist.length>300)S.hist.shift();for(const k in snaps)if(+k>y)delete snaps[k];snaps[y]=JSON.stringify(S);const ks=Object.keys(snaps).map(Number);if(ks.length>600)delete snaps[Math.min(...ks)]}
  const e=era();if(e!=S.era){S.era=e;log("🏙️ वस्ती आता: "+ERN[e])}
  if(!S.p.length&&speed){speed=0;log("💔 सर्वजण संपले. 🔄 नवीन सुरू करा.");ctlr()}}
-let ff=null;
+let ff=null,cu=0,lastSim=Date.now();const CUMAX=YR*200;
 function jumpTo(y){y=Math.max(0,Math.floor(+y||0));
  if(snaps[y]!=null){S=JSON.parse(snaps[y]);speed=0;ff=null;follow=sel=S.p[0]?S.p[0].id:null;S.log.unshift([y,"⏳ टाइम मशीन: वर्ष "+y+" ला आलो"]);ctlr();lastH="";return}
  if(y>yr()){ff=y;speed=0;ctlr();return}
@@ -133,7 +133,7 @@ function jumpTo(y){y=Math.max(0,Math.floor(+y||0));
 const rewind=()=>jumpTo(yr()-5);
 /* ---- UI ---- */
 function ctlr(){$("ctl").innerHTML=[[0,"⏸"],[1,"1×"],[10,"10×"],[60,"60×"],[240,"240×"],[1000,"1000×"]].map(a=>`<button class="${speed==a[0]?"on":""}" onclick="speed=${a[0]};ctlr()">${a[1]}</button>`).join("")+
- `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="init();ctlr()">🔄 नवीन</button>`}
+ `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button>`}
 function fl(id){const p=byId(id)||S.p[0];if(p){sel=follow=p.id;rt()}}
 const bar=(l,v,c)=>`<div class="r"><span>${l}</span><i><b style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></b></i></div>`;
 function bless(){S.food=Math.min(60+S.p.length*8,S.food+30);S.wood=Math.min(250,S.wood+30);S.p.forEach(p=>{p.hun=Math.min(100,p.hun+30);p.thi=Math.min(100,p.thi+30)});log("✨ Hitesh देवाचा आशीर्वाद – अन्न, लाकूड, पाणी मिळाले")}
@@ -149,7 +149,7 @@ function html(){
  return`<svg viewBox="0 0 300 100" width="100%" height="90"><polyline points="${pl}" fill="none" stroke="#2563eb" stroke-width="2"/><line x1="${X(ty)}" y1="${Y(S.p.length)}" x2="${X(ty+10)}" y2="${Y(p10.v)}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4"/></svg>
  <p>📈 सध्या ${S.p.length} लोक • वाढ दर ${(p10.r*100).toFixed(1)}%/वर्ष</p><p>🔮 १० वर्षांत ≈ <b>${p10.v}</b> • ५० वर्षांत ≈ <b>${p50.v}</b> (अंदाज)</p><p class="th">घरांची क्षमता ${S.houses.length*4} • अन्न ${S.food|0} • शेते ${S.farms.length} • रस्ते ${S.roads.length}</p>`}
 let lastH="";function rt(){const t=[...$("tabs").children];t.forEach((b,i)=>b.classList.toggle("on",i==tab));lastH="";upd()}
-function upd(){const n=S.p.length;$("hud").textContent=`${ff!=null?"⏩→"+ff+" ":""}वर्ष ${yr()} (दिवस ${(S.t%YR|0)+1}) · 👥${n} · ${ERN[era()]} · 🍓${S.food|0} 🪵${S.wood|0} 🏠${S.houses.length} 💰${S.money|0}${S.temple?" 🛕"+(S.faith|0)+"🙏":""}`;if(tab==3){if(lastH!="T3"){lastH="T3";$("tb").innerHTML=tm()}const e=$("tms");if(e)e.textContent="सध्या वर्ष "+yr()+" • इतिहास: वर्ष 0 ते "+Math.max(...Object.keys(snaps).map(Number),0);return}
+function upd(){const n=S.p.length;$("hud").textContent=`${ff!=null?"⏩→"+ff+" ":""}${cu>0?"⏳ "+Math.ceil(cu/YR)+" वर्षे बाकी… ":""}वर्ष ${yr()} (दिवस ${(S.t%YR|0)+1}) · 👥${n} · ${ERN[era()]} · 🍓${S.food|0} 🪵${S.wood|0} 🏠${S.houses.length} 💰${S.money|0}${S.temple?" 🛕"+(S.faith|0)+"🙏":""}`;if(tab==3){if(lastH!="T3"){lastH="T3";$("tb").innerHTML=tm()}const e=$("tms");if(e)e.textContent="सध्या वर्ष "+yr()+" • इतिहास: वर्ष 0 ते "+Math.max(...Object.keys(snaps).map(Number),0);return}
  const h=html();if(h!=lastH){lastH=h;$("tb").innerHTML=h}}
 /* ---- 3D ---- */
 const TS=4,PH=1.8,K=60,MAXI=1600;
@@ -255,8 +255,26 @@ async function loadAll(){
  for(const n in ASSETS.glb){const g=await P(b2a(ASSETS.glb[n]));if(g)TPL[n]=fitB(g.scene)}
  $("ld").remove()}
 let last=performance.now(),ac=1;
-function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<30)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=0;ctlr()}}let sd=ff!=null?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
+function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;lastSim=Date.now();if(cu>0){const t0=performance.now();while(cu>0&&S.p.length&&performance.now()-t0<30){step(.1);cu-=.1}if(cu<=0||!S.p.length)cu=0}if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<30)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=0;ctlr()}}let sd=ff!=null||cu>0?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
  ac+=dr;if(ac>.6){ac=0;rebuildStatic();rebuildHouses();rebuildTemple();assign()}
  upPeople(dr||.016);camUp();daylight();labels();rd.render(sc,cm);requestAnimationFrame(loop)}
-init();ctlr();rt();rs();setInterval(upd,300);loadAll();requestAnimationFrame(loop);
+/* ---- Auto-save / load (IndexedDB) ---- */
+const SAVEKEY="joelmira3d_v1";
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("jm3d",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const dbGet=async()=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction("s").objectStore("s").get(SAVEKEY);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const dbPut=async v=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,SAVEKEY);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})};
+function saveNow(){try{if(!S)return;dbPut({S:JSON.stringify(S),snaps,speed,tab,cam:{x:cam.x,y:cam.y,z:cam.z},follow,sel,cu,ts:lastSim}).catch(()=>{})}catch(e){}}
+let nwT=0;
+function newGame(b){if(!nwT){nwT=setTimeout(()=>{nwT=0;ctlr()},3000);b.textContent="⚠️ पुन्हा दाबा (सेव्ह मिटेल)";return}
+ clearTimeout(nwT);nwT=0;init();ctlr();saveNow()}
+async function boot(){let d=null;try{d=await dbGet()}catch(e){}
+ let ok2=false;
+ if(d&&d.S){try{S=JSON.parse(d.S);snaps=d.snaps||{};speed=d.speed||0;tab=d.tab||0;if(d.cam)Object.assign(cam,d.cam);
+  follow=d.follow&&byId(d.follow)?d.follow:null;sel=d.sel&&byId(d.sel)?d.sel:(S.p[0]?S.p[0].id:null);ok2=true;cu=Math.min(CUMAX,(d.cu||0)+(speed>0?Math.max(0,Date.now()-(d.ts||Date.now()))/1000*speed/DAY:0))}catch(e){ok2=false}}
+ if(!ok2)init();
+ ctlr();rt();rs();setInterval(upd,300);loadAll();requestAnimationFrame(loop);
+ setInterval(saveNow,10000);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNow();else{if(speed>0&&ff==null)cu=Math.min(CUMAX,cu+Math.max(0,Date.now()-lastSim)/1000*speed/DAY);lastSim=Date.now()}});
+ addEventListener("pagehide",saveNow)}
+boot();
 </script></body></html>
