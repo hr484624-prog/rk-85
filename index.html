@@ -37,7 +37,7 @@ h3{font-size:16px;margin-bottom:3px}.th{color:var(--mu);margin:5px 0 8px}
 <div id="ctl"></div>
 <div id="tabs"><button onclick="tab=0;rt()">👤 माहिती</button><button onclick="tab=1;rt()">📜 इतिहास</button><button onclick="tab=2;rt()">🔮 भविष्य</button><button onclick="tab=3;rt()">⏳ टाइम मशीन</button></div>
 <div id="tb"></div>
-<script>const ASSETS={"ch": {"character-male-a": "<BASE64_GLB_MODEL_OMITTED>", "character-male-b": "<BASE64_GLB_MODEL_OMITTED>", "character-male-c": "<BASE64_GLB_MODEL_OMITTED>", "character-male-d": "<BASE64_GLB_MODEL_OMITTED>", "character-male-e": "<BASE64_GLB_MODEL_OMITTED>", "character-male-f": "<BASE64_GLB_MODEL_OMITTED>", "character-female-a": "<BASE64_GLB_MODEL_OMITTED>", "character-female-b": "<BASE64_GLB_MODEL_OMITTED>", "character-female-c": "<BASE64_GLB_MODEL_OMITTED>", "character-female-d": "<BASE64_GLB_MODEL_OMITTED>", "character-female-e": "<BASE64_GLB_MODEL_OMITTED>", "character-female-f": "<BASE64_GLB_MODEL_OMITTED>"}, "glb": {"low-detail-building-a": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-b": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-c": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-d": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-e": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-f": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-g": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-h": "<BASE64_GLB_MODEL_OMITTED>", "building-a": "<BASE64_GLB_MODEL_OMITTED>", "building-b": "<BASE64_GLB_MODEL_OMITTED>", "building-c": "<BASE64_GLB_MODEL_OMITTED>", "building-d": "<BASE64_GLB_MODEL_OMITTED>", "building-e": "<BASE64_GLB_MODEL_OMITTED>", "building-f": "<BASE64_GLB_MODEL_OMITTED>", "building-g": "<BASE64_GLB_MODEL_OMITTED>", "building-h": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-a": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-b": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-c": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-d": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-e": "<BASE64_GLB_MODEL_OMITTED>"}};</script><script>
+<script>const ASSETS={"ch":{},"glb":{}};</script><script>
 const $=i=>document.getElementById(i),R=Math.random,rnd=n=>R()*n;
 const W=90,H=90,T=16,DAY=120,SPD=45,YR=36,CX=45,CY=45;
 const PD=[[54,41,4],[26,64,5],[70,70,4]];
@@ -359,5 +359,224 @@ async function boot(){let d=null;try{d=await dbGet()}catch(e){}
  setInterval(saveNow,10000);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNow();else{if(speed>0&&ff==null)cu=Math.min(CUMAX,cu+Math.max(0,Date.now()-lastSim)/1000*speed/DAY);lastSim=Date.now()}});
  addEventListener("pagehide",saveNow)}
+
+/* ===== शहरातल्या माणसांची AI (१० कल्पना) — मोठ्या <script> मधील शेवटच्या `boot();` च्या अगदी आधी पेस्ट करा ===== */
+(()=>{
+const TR=["धीट","आळशी","मेहनती","भित्रा","मैत्रीपूर्ण"],LAB={chop:"लाकूडतोड",build:"बांधकाम",farm:"शेती"},
+ JM={"लाकूडतोड्या":"chop","बांधकाम कामगार":"build","मंदिर कारागीर":"build","रस्ते कामगार":"build","विहीर खोदणारा":"build","शेतकरी":"farm","माळी":"farm","अन्न संग्राहक":"farm"},
+ WKT={forage:"farm",plant:"farm",chop:"chop",build:"build"},NEED=["drink","eat","eat2","sleep"],SOFT=["chat","pray","plant","drive"],
+ NT=new Set(["chat","explore","gather","fest","farmwork","heal","teach","trade"]),
+ cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),pick=a=>a[rnd(a.length)|0],ctr=()=>[CX+.5+rnd(6)-3,CY+.5+rnd(6)-3];
+Object.assign(TT,{explore:"दूरची जागा शोधायला निघालोय 🧭",gather:"संकटात सगळे एकत्र जमलोय 🤝",fest:"उत्सवात सहभागी झालोय 🎉",farmwork:"शेतात काम करतोय 🌾",heal:"आजारी/घाबरलेल्याची काळजी घेतोय 🩺",teach:"मुलांना शिकवतोय 📚",trade:"व्यापार करतोय 💱"});
+Object.assign(ANM,{fest:"emote-yes",farmwork:"pick-up",heal:"interact-right",teach:"interact-right",trade:"emote-yes"});
+
+/* --- पाया: स्वभाव, मन, नाती, कौशल्ये, स्मृती --- */
+function ens(p){if(p.tr)return;p.tr=pick(TR);p.fr={};p.sk={chop:0,build:0,farm:0};p.mem={};p.mo={joy:55,lone:10,fear:5,ang:5};p.gr=0;p.fa=40+(rnd(40)|0)}
+const eS=()=>{S.kp||(S.kp=[0,1,2]);S.reg||(S.reg={});S.dr=S.dr|0;S.pl=S.pl|0;S.al=S.al|0};
+log=t=>{S.log.unshift([yr(),t]);if(S.log.length>200)S.log.pop()};
+const story=t=>log("📖 "+t);
+const kin=p=>{const g=S.reg||{},r=g[p.id]||[p.n,p.g,p.mom,p.dad],pa=g[r[3]||r[2]];if(!pa)return p.n;const gp=g[pa[3]||pa[2]],m=p.g=="M";return gp?`${gp[0]} ${m?"चा नातू":"ची नात"} ${p.n}`:`${pa[0]} ${m?"चा मुलगा":"ची मुलगी"} ${p.n}`};
+const _mk=mk;mk=(...a)=>{const p=_mk(...a);ens(p);eS();S.reg[p.id]=[p.n,p.g,p.mom||0,p.dad||0];
+ if(p.mom){const q=byId(p.mom);if(q&&q.tr&&R()<.6)p.tr=q.tr;if(p.age==0){S.bi=(S.bi||0)+1;if(S.bi%6==0)fest("बालजन्म उत्सव 👶")}}return p};
+const _init=init;init=()=>{_init();S.kp=[0];S.p[0].tr="धीट";S.p[1].tr="मैत्रीपूर्ण";snaps[0]=JSON.stringify(S)};
+const drop=p=>{const b=p.b;if(b){S.occ[b.y*W+b.x]=0;S.wood+={h:8,f:4,w:5,r:1,T:15}[b.k]||0;if(b.k=="T")S.tb=0;p.b=null}};
+const link=(p,q,g)=>{for(const[a,b]of[[p,q],[q,p]]){a.fr[b.id]=cl((a.fr[b.id]||0)+g);const k=Object.keys(a.fr);if(k.length>8){let m=k[0];for(const x of k)if(a.fr[x]<a.fr[m])m=x;if(m!=b.id)delete a.fr[m]}}};
+function lessons(e,y){for(const k in LAB)y.sk[k]=cl((y.sk[k]||0)+.5+(e.sk[k]||0)/25)}
+function gain(p,k){const o=p.sk[k]||0;p.sk[k]=cl(o+1);if(o<40&&o+1>=40)story(`🎖️ ${kin(p)} ${LAB[k]} मध्ये निपुण ${p.g=="M"?"झाला":"झाली"}`)}
+const wk=(p,k)=>{const m=p.mo;let f=({"आळशी":.7,"मेहनती":1.3})[p.tr]||1;f*=1+Math.min(.5,(p.sk[k]||0)/80);if(m.joy>70)f*=1.12;if(m.lone>70)f*=.85;if(m.fear>60)f*=.75;if(m.ang>60)f*=.9;if(p.gr>0)f*=.6;return f};
+function meet(p){for(const q of S.p){if(q==p||Math.hypot(q.x-p.x,q.y-p.y)>4)continue;ens(q);
+ const o=p.fr[q.id]||0,g=(p.tr=="मैत्रीपूर्ण"||q.tr=="मैत्रीपूर्ण"?5:(p.tr=="भित्रा"&&q.tr=="भित्रा")?2:3)*(p.tr==q.tr?1.3:1);
+ link(p,q,g);if(o<30&&(p.fr[q.id]||0)>=30&&(S.p.length<40||R()<.2))story(`🤝 ${p.n} आणि ${q.n} चांगले मित्र झाले`);
+ for(const x of[p,q]){x.mo.lone=cl(x.mo.lone-10);x.mo.joy=cl(x.mo.joy+3)}
+ for(const k in p.mem)if(!q.mem[k]&&R()<.5)q.mem[k]=p.mem[k];for(const k in q.mem)if(!p.mem[k]&&R()<.5)p.mem[k]=q.mem[k];
+ if(p.age>55&&q.age<30)lessons(p,q);else if(q.age>55&&p.age<30)lessons(q,p)}}
+
+/* --- स्मृती + शोध --- */
+function drinkFix(p){let best=null,bd=1e9;PD.forEach((q,i)=>{if(!S.kp.includes(i))return;const d=Math.hypot(p.x-q[0],p.y-q[1]),r=q[2]+1.6,l=Math.max(0,d-r),k=d||1;if(l<bd){bd=l;best=[q[0]+(p.x-q[0])/k*r,q[1]+(p.y-q[1])/k*r]}});for(const w of S.wells){const d=Math.hypot(p.x-w.x-.5,p.y-w.y-.5);if(d<bd){bd=d;best=[w.x+.5,w.y+.5]}}if(best)go(p,"drink",best[0],best[1])}
+function fixT(p){const t=p.task;if(t!="forage"&&t!="chop")return;const d=p.mem.d,sf=o=>!d||Math.hypot(o.x-d[0],o.y-d[1])>6;let o=null;
+ if(t=="chop")o=near(S.trees,p.x,p.y,q=>q.g>=1&&sf(q));
+ else{const m=p.mem.b;if(m)o=near(S.bush,m[0],m[1],q=>q.f>=1&&sf(q)&&Math.hypot(q.x-m[0],q.y-m[1])<6);if(!o)o=near(S.bush,p.x,p.y,q=>q.f>=1&&sf(q));
+  if(o){let c=0;for(const q of S.bush)if(q.f>=1&&Math.hypot(q.x-o.x,q.y-o.y)<4)c++;if(c>=4)p.mem.b=[o.x,o.y]}}
+ if(o)goT(p,t,o)}
+function expl(p){const un=PD.map((c,i)=>i).filter(i=>!S.kp.includes(i));
+ if(un.length&&R()<.7){const c=PD[pick(un)],d=Math.hypot(p.x-c[0],p.y-c[1])||1,r=c[2]+1.6;go(p,"explore",c[0]+(p.x-c[0])/d*r,c[1]+(p.y-c[1])/d*r,"शोधक");return 1}
+ const s=spot(14,38);if(s){go(p,"explore",s.x+.5,s.y+.5,"शोधक");return 1}}
+function explored(p){let f=0;PD.forEach((c,i)=>{if(!S.kp.includes(i)&&Math.hypot(p.x-c[0],p.y-c[1])<c[2]+8){S.kp.push(i);p.mem.w=[c[0],c[1]];f=1;p.mo.joy=100;story(`🌊 ${kin(p)} ने नवीन तळे शोधले आणि वस्तीला पाणी मिळाले`)}});
+ let c=0,o=null;for(const b of S.bush)if(Math.hypot(b.x-p.x,b.y-p.y)<5){c++;o=b}
+ if(c>=4&&(!p.mem.b||R()<.3)){p.mem.b=[o.x,o.y];if(!f)story(`🍓 ${kin(p)} ने भरपूर झुडपे असलेली जागा शोधली`)}}
+
+/* --- व्यवसाय --- */
+function roles(){const n=S.p.length;for(const p of S.p)if(p.role&&p.age>=65&&p.role!="शिक्षक")p.role="";if(n<10)return;
+ const ad=S.p.filter(p=>p.age>=18&&p.age<65),nf=p=>Object.keys(p.fr).length*2+(p.tr=="मैत्रीपूर्ण"?20:0),
+ def=[["शेतकरी",Math.min(S.farms.length,Math.ceil(n/6)),p=>p.sk.farm+(p.tr=="मेहनती"?20:0),0],["वैद्य",n>=12?1+(n/40|0):0,p=>nf(p)+rnd(5),0],["शिक्षक",n>=15?1+(n/50|0):0,p=>p.age,35],["पुजारी",S.temple?1+(n/60|0):0,p=>p.fa,0],["व्यापारी",n>=24?1+(n/50|0):0,p=>nf(p)-(p.tr=="आळशी"?10:0),0]];
+ for(const[r,w,f,ma]of def){let c=S.p.filter(p=>p.role==r).length;while(c<w){const x=ad.filter(p=>!p.role&&p.age>=ma).sort((a,b)=>f(b)-f(a))[0];if(!x)break;x.role=r;c++;if(n<100)story(`📜 ${kin(x)} ला वस्तीचा ${r} म्हणून नेमले`)}}}
+function roleTask(p){const r=p.role;
+ if((r=="शिक्षक"||p.age>=55)&&R()<.7){const c=near(S.p,p.x,p.y,o=>o.age<18);if(c){go(p,"teach",c.x,c.y,"शिक्षक");return 1}}
+ if(r=="शेतकरी"){const f=near(S.farms,p.x,p.y);if(f){goT(p,"farmwork",f,"शेतकरी");return 1}}
+ if(r=="वैद्य"){const q=near(S.p,p.x,p.y,o=>o!=p&&((o.hp!=null&&o.hp<100)||o.mo.fear>40||o.ene<40));if(q){go(p,"heal",q.x,q.y,"वैद्य");return 1}}
+ if(r=="पुजारी"&&S.temple){goT(p,"pray",S.temple,"पुजारी");return 1}
+ if(r=="व्यापारी"){const c=ctr();go(p,"trade",c[0],c[1],"व्यापारी");return 1}}
+
+/* --- उत्सव + संकटे --- */
+function fest(n){S.fe={n,d:3};log("🎉 "+n);const o=S.p.slice().sort((a,b)=>b.age-a.age)[0];
+ story(`${n}: ${S.temple?"मंदिराजवळ":"वस्तीच्या मध्यभागी"} ${S.p.length} लोक जमले${o?"; सर्वात वयस्कर "+o.n+" ने सर्वांना आशीर्वाद दिले":""} आणि ती आठवण इतिहासात नोंदली गेली`)}
+function scare(x,y,r,f,pr,loc){for(const p of S.p){ens(p);if(Math.hypot(p.x-x,p.y-y)<r){p.mo.fear=cl(p.mo.fear+f);if(loc)p.mem.d=[x|0,y|0];if(pr){p.pr=pr;p.prT=S.t+12}}}}
+function hurt(p,d,w){p.hp=(p.hp==null?100:p.hp)-d;if(p.hp<=0)die(p,w)}
+const leader=()=>S.p.filter(p=>p.age>=18).sort((a,b)=>(b.tr=="धीट")-(a.tr=="धीट")||b.age-a.age)[0];
+function disaster(){const n=S.p.length,L=leader(),ls=L?kin(L):"वडीलधारे",ks=["drought","fire","flood","wild"];if(n>=6)ks.push("plague");const k=pick(ks);
+ if(k=="drought"){S.dr=16+(rnd(10)|0);S.wx=(S.wx|0)+1;scare(0,0,999,20,"देवा, पाऊस पाड, तळी आटत आहेत!");log("☀️ दुष्काळ पडला – तळी आटू लागली");story(`☀️ पाऊस रुसला. ${ls} ने सर्वांना बोलावून नवीन विहीर खोदण्याचा निर्णय घेतला`)}
+ else if(k=="fire"){const t=pick(S.trees)||{x:CX+8,y:CY+8},x=t.x,y=t.y,c={t:0,h:0},cut=(a,key)=>a.filter(o=>{if(Math.hypot(o.x-x,o.y-y)<7){S.occ[o.y*W+o.x]=0;c[key]++;return false}return true});
+  S.trees=cut(S.trees,"t");S.bush=cut(S.bush,"t");S.flow=cut(S.flow,"t");S.houses=cut(S.houses,"h");
+  scare(x,y,12,60,"देवा, ही आग विझव!",1);for(const p of S.p.slice())if(Math.hypot(p.x-x,p.y-y)<6&&R()<.3)hurt(p,35,"आगीत होरपळून");
+  log(`🔥 आग लागली – ${c.t} झाडे/झुडपे व ${c.h} घरे जळाली`);story(`🔥 जंगलातली आग वस्तीकडे सरकली. ${ls} च्या पुढाकाराने सगळ्यांनी मिळून आग विझवली`)}
+ else if(k=="flood"){const q=pick(PD);let h=0;S.houses=S.houses.filter(o=>{if(h<3&&Math.hypot(o.x-q[0],o.y-q[1])<q[2]+6){S.occ[o.y*W+o.x]=0;h++;return false}return true});
+  scare(q[0],q[1],q[2]+10,55,"देवा, पुरापासून वाचव!",1);for(const p of S.p.slice())if(Math.hypot(p.x-q[0],p.y-q[1])<q[2]+3&&R()<.25)hurt(p,25,"पुरात वाहून गेला");
+  log(`🌊 पूर आला – ${h} घरे वाहून गेली`);story(`🌊 तळे फुगले आणि पाणी वस्तीत शिरले. ${ls} ने लोकांना उंच जागी हलवले`)}
+ else if(k=="wild"){const v=pick(S.p.filter(p=>p.age>=8));if(!v)return;ens(v);const b=v.tr=="धीट";scare(v.x,v.y,10,45,"देवा, जंगली प्राण्यापासून रक्षण कर!",1);
+  story(b?`🐺 ${kin(v)} ने जंगली प्राण्याशी धीराने झुंज दिली आणि सगळ्यांना वाचवले`:`🐺 जंगली प्राण्याने ${kin(v)} वर हल्ला केला; शेजारी धावून आले`);
+  log("🐺 जंगली प्राण्याचा हल्ला");hurt(v,b?25:v.tr=="भित्रा"?50:38,"जंगली प्राण्याचा हल्ला")}
+ else{S.pl=12;scare(0,0,999,25,"देवा, ही साथ थांबव!");log("🦠 साथ पसरली");story(`🦠 गावात आजार पसरला. ${S.p.some(p=>p.role=="वैद्य")?"वैद्यांनी रात्रंदिवस सेवा केली":"लोकांनी एकमेकांची काळजी घेतली"}`)}
+ S.al=3}
+
+/* --- मृत्यू आणि शोक --- */
+const _die=die;die=(p,w)=>{ens(p);let best=null,bs=0;for(const q of S.p){if(q==p)continue;ens(q);
+ const s=(q.pt==p.id?90:0)+((q.mom==p.id||q.dad==p.id||p.mom==q.id||p.dad==q.id)?50:0)+(q.fr[p.id]||0);
+ if(s>=20){q.gr=Math.max(q.gr,q.pt==p.id?30:14);q.mo.joy=cl(q.mo.joy-35);q.mo.lone=cl(q.mo.lone+25);if(s>bs){bs=s;best=q}}}
+ if(best&&p.age>=1)story(`😢 ${p.n} च्या निधनाने ${kin(best)} खूप उदास झाला/झाली`);_die(p,w)};
+
+/* --- रोजचे चक्र --- */
+const _daily=daily;daily=()=>{eS();S.p.forEach(ens);if(S.fe&&--S.fe.d<=0)S.fe=null;
+ const sg=S.p.filter(p=>p.age>=18&&p.age<50&&!p.pt);
+ for(const a of sg){if(a.g!="M"||a.pt)continue;let b=null,bs=7;for(const f of sg){if(f.g!="F"||f.pt||rel(a,f))continue;
+  const s=(a.fr[f.id]||0)+(a.tr==f.tr?8:0)+(a.job&&a.job==f.job?6:0)+Math.max(0,10-Math.hypot(a.x-f.x,a.y-f.y)/3);if(s>bs){bs=s;b=f}}
+  if(b&&R()<.25){a.pt=b.id;b.pt=a.id;log(`💞 ${a.n} आणि ${b.n} ${(a.fr[b.id]||0)>=10?"मैत्रीतून":"आवडीमुळे"} एकत्र आले`)}}
+ const hid=[];if(!(S.t%(YR*4)<1))for(const p of S.p)if(p.age>=18&&p.age<50&&!p.pt){p.pt=-1;if(p.g=="F"){p._k=p.kids;p.kids=9}hid.push(p)}
+ _daily();
+ for(const p of hid){if(p.pt==-1)p.pt=0;if(p._k!=null){p.kids=p._k;delete p._k}}
+ const n=S.p.length,dy=Math.floor(S.t%YR);
+ if(S.dr>0){S.food=Math.max(0,S.food-S.farms.length*1.5);S.bush.forEach(b=>b.f=Math.max(0,b.f-.3));if(--S.dr==0)log("🌧️ पाऊस पडला – दुष्काळ संपला")}
+ if(S.pl>0){const h=S.p.some(p=>p.role=="वैद्य");for(const p of S.p.slice()){if(R()<(h?.05:.12)*((p.age>55||p.age<5)?2:1)){p.mo.fear=cl(p.mo.fear+15);hurt(p,30,"साथीच्या आजाराने")}}if(--S.pl==0)log("🌿 साथ ओसरली")}
+ if(S.al>0&&--S.al==0){const L=leader();if(L)story(`🤲 संकट टळल्यावर ${kin(L)} ने सर्वांना एकत्र ठेवले आणि वस्तीने पुन्हा उभारणी सुरू केली`)}
+ for(const p of S.p){const m=p.mo;m.joy=cl(m.joy+(50-m.joy)*.15);m.fear=cl(m.fear-(p.tr=="भित्रा"?5:10));m.ang=cl(m.ang+((p.hun<30||p.thi<30)?8:-5));
+  m.lone=cl(m.lone+(Object.values(p.fr).some(v=>v>=15)?-2:4));if(p.gr>0)p.gr--;if(p.mem.d&&R()<.02)delete p.mem.d;
+  if(p.age<18){const pa=byId(p.mom)||byId(p.dad);if(pa&&pa.sk)for(const k in LAB)p.sk[k]=cl(p.sk[k]+(pa.sk[k]||0)*.002)}
+  if(m.lone>85&&R()<.04&&(n<30||R()<.2))story(`😔 ${p.n} खूप एकटा पडलाय – कोणी बोलायला नाही`)}
+ roles();
+ if(S.temple&&!S._tf){S._tf=1;fest("मंदिर स्थापना उत्सव 🛕")}
+ if(dy==27&&S.farms.length&&S._hy!=yr()){S._hy=yr();fest(S.dr>0?"कमी कापणी – तरीही आभार उत्सव 🌾":"पीक कापणी उत्सव 🌾")}
+ if(S.t>YR*2.5&&n>=3&&!S.dr&&!S.pl&&!S.al&&R()<1/(YR*2.5))disaster()};
+const _step=step;step=dt=>{if(!S._e){S.p.forEach(ens);eS();S._e=1}_step(dt);if(S.dr>0)for(const p of S.p)p.thi=Math.max(0,p.thi-25*dt)};
+
+/* --- निर्णय (think) आणि कृती (act) --- */
+const _think=think;think=p=>{ens(p);eS();_think(p);const t=p.task;
+ if(NEED.includes(t)){if(t=="drink")drinkFix(p);return}
+ if(S.al>0&&R()<.75){drop(p);if(S.temple&&p.fa>=20&&R()<.5)return goT(p,"pray",S.temple);const c=ctr();return go(p,"gather",c[0],c[1])}
+ if(S.fe&&p.fa>=20&&R()<.8){drop(p);if(S.temple)return goT(p,"fest",S.temple);const c=ctr();return go(p,"fest",c[0],c[1])}
+ if(t=="pray"&&p.fa<20){drop(p);return go(p,"chat",p.x,p.y)}
+ if(p.tr=="आळशी"&&(t=="chop"||t=="forage"||t=="plant")&&R()<.25){drop(p);return go(p,"chat",p.x,p.y)}
+ if(S.wx>0&&!p.b&&S.wood>=5&&p.age>=18){const s=spot(3,8+S.wells.length*1.5);if(s){S.wx--;S.wood-=5;S.occ[s.y*W+s.x]=3;p.b={k:"w",...s};return goT(p,"build",s,"विहीर खोदणारा")}}
+ if(SOFT.includes(t)){
+  if(S.temple&&p.fa>70&&t!="pray"&&R()<.25){drop(p);return goT(p,"pray",S.temple)}
+  const ep=({"धीट":.18,"मेहनती":.04,"मैत्रीपूर्ण":.04,"आळशी":.01})[p.tr]||0;
+  if(p.age>=16&&p.age<60&&S.p.length>=4&&R()<ep*(S.kp.length<3?1:.3)&&expl(p)){drop(p);return}
+  if((p.role||p.age>=55)&&R()<.5&&roleTask(p)){drop(p);return}}
+ fixT(p)};
+const _act=act;act=(p,dt)=>{ens(p);const k=p.task;if(NT.has(k))return nAct(p,dt);
+ const wt=WKT[k];_act(p,wt?dt*wk(p,wt):dt);
+ if(p.task=="idle"){
+  if(wt){gain(p,wt);if(k=="chop")S.wood=Math.min(250,S.wood+Math.min(3,(p.sk.chop/20)|0));if(k=="forage")S.food+=Math.min(2,p.sk.farm/25)}
+  else if(k=="pray"){p.fa=cl(p.fa+2);p.mo.fear=cl(p.mo.fear-10);p.mo.joy=cl(p.mo.joy+4);if(p.role=="पुजारी")for(const q of S.p)if(Math.hypot(q.x-p.x,q.y-p.y)<10){q.fa=cl(q.fa+2);q.mo.joy=cl(q.mo.joy+3)}}}};
+function nAct(p,dt){p.w+=dt;const k=p.task,m=p.mo,n=S.p.length;
+ if(k=="chat"){if(p.w>.4){meet(p);done(p)}}
+ else if(k=="explore"){explored(p);done(p)}
+ else if(k=="gather"){if(p.w>.5){meet(p);m.fear=cl(m.fear-15);done(p)}}
+ else if(k=="fest"){if(p.w>.6){meet(p);m.joy=cl(m.joy+25);m.lone=cl(m.lone-25);if(S.temple)p.fa=cl(p.fa+2);done(p)}}
+ else if(k=="farmwork"){if(p.w>.5){S.food=Math.min(60+n*8,S.food+1.4*(1+p.sk.farm/40));gain(p,"farm");done(p)}}
+ else if(k=="heal"){if(p.w>.5){const q=near(S.p,p.x,p.y,o=>o!=p&&Math.hypot(o.x-p.x,o.y-p.y)<4&&((o.hp!=null&&o.hp<100)||o.mo.fear>40||o.ene<40));if(q){if(q.hp!=null)q.hp=Math.min(100,q.hp+35);q.ene=cl(q.ene+15);q.mo.fear=cl(q.mo.fear-30);link(p,q,5)}done(p)}}
+ else if(k=="teach"){if(p.w>.5){const c=near(S.p,p.x,p.y,o=>o.age<18&&Math.hypot(o.x-p.x,o.y-p.y)<4);if(c){lessons(p,c);link(p,c,3)}done(p)}}
+ else if(k=="trade"){if(p.w>.5){S.money+=2;if(S.food<n*2&&S.money>=5){S.money-=5;S.food+=5}meet(p);done(p)}}}
+
+/* --- माहिती टॅब + HUD --- */
+const _html=html;html=()=>{if(tab==0){const p=byId(sel);if(p){ens(p);const pt=byId(p.pt),m=p.mo,
+ mt=p.gr>0?"😢 शोकात":m.fear>60?"😨 घाबरलेला":m.ang>60?"😠 रागावलेला":m.lone>65?"😔 एकटा":m.joy>70?"😄 आनंदी":"🙂 शांत",
+ fr=Object.entries(p.fr).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i,v])=>{const q=byId(i);return q?q.n+" "+(v|0):""}).filter(Boolean).join(", "),
+ mm=(p.mem.w?"💧तळे ":"")+(p.mem.b?"🍓झुडपे ":"")+(p.mem.d?"⚠️धोका":""),
+ sj=p.job?(p.sk[JM[p.job]]>=40?"निपुण ":"")+p.job:"";
+ return`<h3>${p.g=="M"?"👦":"👧"} ${p.n}</h3><p>वय ${p.age|0} • ${p.age<18?"मूल":p.role||(p.age>65?"निवृत्त":sj||"नागरिक")}${pt?" • जोडीदार "+pt.n:""} • मुले ${p.kids}${p.preg?" • 🤰":""}</p><p class="th">💭 ${TT[p.task]||""}</p><p>🎭 ${p.tr} • ${mt}</p>`
+ +bar("भूक",p.hun,"#f59e0b")+bar("तहान",p.thi,"#38bdf8")+bar("ऊर्जा",p.ene,"#84cc16")+bar("आरोग्य",p.hp==null?100:p.hp,"#ef4444")
+ +bar("आनंद",m.joy,"#facc15")+bar("एकटेपणा",m.lone,"#a78bfa")+bar("भीती",m.fear,"#64748b")+bar("राग",m.ang,"#f97316")+bar("श्रद्धा",p.fa,"#fbbf24")
+ +`<p class="th">🛠 ${Object.keys(LAB).map(k=>LAB[k]+" "+(p.sk[k]|0)).join(" · ")}</p>${fr?`<p class="th">🤝 ${fr}</p>`:""}${mm?`<p class="th">🧠 ${mm}</p>`:""}`}}
+ return _html()};
+const _upd=upd;upd=()=>{_upd();const e=[];if(S.dr>0)e.push("☀️दुष्काळ");if(S.pl>0)e.push("🦠साथ");if(S.al>0)e.push("⚠️संकट");if(S.fe)e.push("🎉"+S.fe.n);if(e.length)$("hud").textContent+=" · "+e.join(" ")};
+
+/* --- देवाशी संवाद (🙏 Hitesh देव उतरतात मोडमध्ये जवळ गेल्यावर) --- */
+document.head.appendChild(Object.assign(document.createElement("style"),{textContent:"#gd{position:absolute;right:10px;bottom:12px;max-width:46%;display:none;background:rgba(0,0,0,.65);color:#fff;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;pointer-events:auto}#gd button{margin:4px 4px 0 0;background:rgba(255,255,255,.2);color:#fff;border:0;padding:7px 9px}"}));
+const gdEl=Object.assign(document.createElement("div"),{id:"gd"});$("plo").appendChild(gdEl);let gt=null;
+function needTxt(p){const m=p.mo;if(p.pr&&p.prT>S.t)return p.pr;if(p.thi<40)return"देवा, खूप तहान लागली आहे…";if(p.hun<35)return"देवा, भुकेने जीव जातोय…";
+ if(m.lone>65)return"देवा, मला एकटं वाटतंय. मला एखादा मित्र दे.";if(m.fear>60)return"देवा, मला भीती वाटते…";
+ return pick(["देवा, आम्ही नीट जगतोय ना?","देवा, आमच्या वस्तीचे भविष्य काय?","देवा, मी माझं काम नीट करतोय का?","देवा, आम्हाला इतकी संकटे का?"])}
+setInterval(()=>{if(!plOn||!me){gdEl.style.display="none";gt=null;return}
+ const n=near(S.p,me.x,me.y);if(!n||Math.hypot(n.x-me.x,n.y-me.y)>4||(n.gcd||0)>S.t){gdEl.style.display="none";gt=null;return}
+ ens(n);if(!gt||gt.id!=n.id){gt={id:n.id};gdEl.innerHTML=`<b>${n.n}</b> (श्रद्धा ${n.fa|0}%): “${needTxt(n)}”<br><button onclick="gdAct(1)">✨ आशीर्वाद</button><button onclick="gdAct(2)">⚡ शिक्षा</button><button onclick="gdAct(0)">🤲 ऐकले</button>`}
+ gdEl.style.display="block"},300);
+window.gdAct=a=>{const p=gt&&byId(gt.id);if(!p)return;ens(p);const m=p.mo,pr=p.pr&&p.prT>S.t;
+ if(a==1){p.fa=cl(p.fa+15);m.joy=cl(m.joy+30);m.fear=0;p.hun=cl(p.hun+40);p.thi=cl(p.thi+40);p.ene=cl(p.ene+25);if(p.hp!=null)p.hp=100;
+  if(m.lone>65){const q=near(S.p,p.x,p.y,o=>o!=p);if(q){link(p,q,25);m.lone=20}}
+  if(pr){if(S.dr>0){S.dr=0;log("🌧️ Hitesh देवाच्या कृपेने पाऊस पडला")}if(S.pl>2)S.pl=2}
+  story(`🙏 Hitesh देवाने ${kin(p)} ला आशीर्वाद दिला आणि त्याची श्रद्धा वाढली`)}
+ else if(a==2){p.fa=cl(p.fa-20);m.joy=cl(m.joy-30);m.fear=cl(m.fear+40);m.ang=cl(m.ang+25);p.ene=cl(p.ene-25);story(`⚡ Hitesh देवाने ${kin(p)} ला शिक्षा दिली आणि श्रद्धा डळमळली`)}
+ else{p.fa=cl(p.fa+3);m.joy=cl(m.joy+5)}
+ p.pr="";p.gcd=S.t+3;gt=null;gdEl.style.display="none"};
+})();
+
+/* ===== आवाज (WebAudio, कोणतीही बाहेरची फाईल नाही) ===== */
+(()=>{
+let ac2=null,mg=null,NB=null,on=true;
+try{on=localStorage.getItem("jm_snd")!="0"}catch(e){}
+function A(){if(!ac2){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac2=new C();mg=ac2.createGain();mg.gain.value=on?.5:0;mg.connect(ac2.destination);
+ NB=ac2.createBuffer(1,ac2.sampleRate*2,ac2.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const s=ac2.createBufferSource(),f=ac2.createBiquadFilter(),g=ac2.createGain(),l=ac2.createOscillator(),lg=ac2.createGain();
+ s.buffer=NB;s.loop=true;f.type="lowpass";f.frequency.value=450;g.gain.value=.05;l.frequency.value=.15;lg.gain.value=.025;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(mg);s.start();l.start()}
+ if(ac2.state=="suspended")ac2.resume()}
+["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,A,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!ac2)return;document.hidden?ac2.suspend():ac2.resume()});
+const live=()=>ac2&&on&&ac2.state=="running";
+const tone=(f,d,ty="sine",v=.2,w=0,f2)=>{if(!live())return;const c=ac2,t=c.currentTime+w,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05)};
+const nz=(d,v=.2,fc=1000,ty="lowpass",w=0)=>{if(!live())return;const c=ac2,t=c.currentTime+w,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=NB;s.loop=true;f.type=ty;f.frequency.value=fc;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(mg);s.start(t,Math.random());s.stop(t+d+.05)};
+const arp=(a,d=.35,v=.15,ty="sine")=>a.forEach((f,i)=>tone(f,d,ty,v,i*.12));
+const S_={
+ chop:(v=1)=>{nz(.12,.25*v,700);tone(130,.1,"sine",.2*v,0,70)},
+ hammer:(v=1)=>{tone(900,.05,"square",.06*v);tone(700,.05,"square",.05*v,.14)},
+ bell:()=>{tone(523,2.2,"sine",.22);tone(1046,1.6,"sine",.1);tone(1568,1,"sine",.05)},
+ drum:()=>[0,.3,.6,.9].forEach(w=>tone(110,.25,"sine",.35,w,55)),
+ alarm:()=>[0,.35,.7].forEach(w=>{tone(520,.3,"square",.12,w);tone(390,.3,"square",.12,w+.17)}),
+ birth:()=>arp([784,988,1175,1568],.45,.13),love:()=>arp([523,659,784],.4,.12),home:()=>{S_.hammer();arp([392,523],.3,.1)},
+ death:()=>tone(240,1.6,"sine",.16,0,110),bless:()=>arp([523,659,784,1046,1319],.5,.14),
+ pun:()=>{nz(1.2,.4,180);tone(60,1.2,"sawtooth",.18,0,40)},
+ rain:()=>nz(3,.14,3200,"bandpass"),fire:()=>{for(let i=0;i<14;i++)nz(.08,.18,2500+Math.random()*2000,"highpass",i*.13)},
+ flood:()=>{nz(2.4,.35,350)},wolf:()=>{tone(330,1.1,"sawtooth",.12,0,150);tone(300,1.1,"sawtooth",.08,.1,140)},
+ plague:()=>{tone(80,1.8,"triangle",.22);tone(85,1.8,"triangle",.18)},drought:()=>{tone(180,2,"sine",.1,0,120);nz(2,.12,900,"bandpass")},
+ drop:()=>tone(1200,.18,"sine",.12,0,600),fanfare:()=>arp([392,523,659,784],.4,.12,"triangle"),sad:()=>tone(200,2,"sine",.14,0,90)
+};
+const MAP=[["🏠","home"],["🛕","bell"],["💧","drop"],["👶","birth"],["⚰️","death"],["💞","love"],["🏙️","fanfare"],["🎉","drum"],["🔥","fire"],["🌊","flood"],["🦠","plague"],["🐺","wolf"],["☀️","drought"],["🌧️","rain"],["🌿","rain"],["✨","bless"],["💔","sad"],["🚶","drop"]];
+const _log=log;log=t=>{_log(t);if(typeof t!="string"||t.startsWith("📖")||speed>60||ff!=null||cu>0)return;
+ for(const[k,s]of MAP)if(t.startsWith(k)){S_[s]();if(["fire","flood","plague","wolf","drought"].includes(s))setTimeout(S_.alarm,900);break}};
+const g0=window.gdAct;window.gdAct=a=>{g0(a);if(a==1)S_.bless();else if(a==2)S_.pun()};
+/* आजूबाजूची कामे ऐकू येतात */
+setInterval(()=>{if(!live()||speed>10||document.hidden||ff!=null)return;
+ let lx,ly;if(fp!=null){const p=byId(fp);if(!p)return;lx=p.x;ly=p.y}else if(plOn&&me){lx=me.x;ly=me.y}else{lx=tg.x/TS;ly=tg.z/TS}
+ let ch=0,bu=0,pr=0;for(const p of S.p){if(Math.hypot(p.x-lx,p.y-ly)>16)continue;if(p.task=="chop"&&p.w>0)ch++;else if(p.task=="build")bu++;else if(p.task=="pray"||p.task=="fest")pr++}
+ if(ch&&R()<.5)S_.chop(Math.min(1,.4+ch*.2));if(bu&&R()<.5)S_.hammer(Math.min(1,.4+bu*.2));if(pr&&R()<.15)S_.bell()},320);
+/* पक्षी (दिवसा) आणि रातकिडे (रात्री) */
+setInterval(()=>{if(!live()||speed>10||document.hidden)return;const night=Math.cos((S.t%1)*6.283)>.4;
+ if(night){for(let i=0;i<3;i++)tone(4300,.05,"sine",.02,i*.09)}
+ else if(R()<.55){const f=2000+R()*1500;for(let i=0;i<2+(R()*3|0);i++)tone(f,.09,"sine",.05,i*.11,f*1.25)}},1800);
+/* 🔊/🔇 बटण */
+window.sndT=()=>{on=!on;try{localStorage.setItem("jm_snd",on?"1":"0")}catch(e){}A();if(mg)mg.gain.value=on?.5:0;ctlr()};
+const _c=ctlr;ctlr=()=>{_c();$("ctl").insertAdjacentHTML("beforeend",`<button onclick="sndT()">${on?"🔊 आवाज":"🔇 आवाज"}</button>`)};
+})();
+
 boot();
 </script></body></html>
