@@ -1,612 +1,262 @@
-<!DOCTYPE html>
-<html lang="mr" data-theme="rose">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>Love Guru 💘</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root,[data-theme="rose"]{--bg:#14060f;--bg2:#1d0a17;--card:#26101f;--card2:#33162a;--line:#4a2140;--text:#fff1f6;--muted:#b995a9;--a:#ff3d7f;--b:#ff9a3d;--ok:#2ee59d;--bad:#ff5470}
-[data-theme="violet"]{--bg:#0d0a1f;--bg2:#150f2e;--card:#1d1640;--card2:#291f57;--line:#3b2f78;--text:#f3f0ff;--muted:#a79fd6;--a:#9b5cff;--b:#ff4fd8}
-[data-theme="ocean"]{--bg:#03121c;--bg2:#071d2b;--card:#0c2b3f;--card2:#123a53;--line:#1d5272;--text:#eaf8ff;--muted:#8fb9cf;--a:#00c2ff;--b:#00e0a4}
-[data-theme="sunset"]{--bg:#1a0b05;--bg2:#251109;--card:#32180d;--card2:#432213;--line:#66341c;--text:#fff3ea;--muted:#c9a28b;--a:#ff6a3d;--b:#ffd23d}
-[data-theme="light"]{--bg:#fff5f8;--bg2:#ffffff;--card:#ffffff;--card2:#ffe8f0;--line:#f3c6d6;--text:#3a1426;--muted:#8a6577;--a:#ff3d7f;--b:#ff9a3d;--ok:#12a36b;--bad:#e0334f}
-[data-theme="light"] .hdr{background:rgba(255,255,255,.75)}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:Roboto,Arial,sans-serif;overflow:hidden}
-button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-input,textarea{font-family:inherit;color:var(--text)}
-.gtext{background:linear-gradient(135deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.screen{display:none;position:fixed;inset:0;flex-direction:column;background:
- radial-gradient(500px 300px at 0 0,color-mix(in srgb,var(--a) 22%,transparent),transparent 60%),
- radial-gradient(500px 400px at 100% 100%,color-mix(in srgb,var(--b) 16%,transparent),transparent 60%),var(--bg)}
-.screen.active{display:flex}
-.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.center{max-width:480px;width:100%;margin:0 auto}
-.logo{font-size:38px;font-weight:900;letter-spacing:-1px;text-align:center}
-.tag{color:var(--muted);text-align:center;font-size:14px;margin:6px 0 22px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 16px 14px}
-.inp{width:100%;padding:14px 15px;margin:6px 0;background:var(--bg2);border:1.5px solid var(--line);border-radius:14px;font-size:15px;outline:none}
-.inp:focus{border-color:var(--a)}
-label.l{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-top:10px}
-.btn{width:100%;padding:15px;border-radius:16px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 24px color-mix(in srgb,var(--a) 35%,transparent);margin-top:12px}
-.btn:disabled{opacity:.45}
-.btn.ghost{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
-.btn.sm{padding:10px 14px;width:auto;font-size:13px;border-radius:12px;margin:0}
-.link{background:none;color:var(--a);font-weight:700;padding:10px;width:100%;margin-top:6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.chip{padding:8px 14px;border-radius:22px;background:var(--bg2);border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--muted);flex-shrink:0}
-.chip.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-color:transparent}
-.steps{display:flex;gap:6px;padding:14px 16px 0}
-.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
-.steps i.on{background:linear-gradient(90deg,var(--a),var(--b))}
-.hdr{height:58px;padding:0 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;position:relative;background:rgba(0,0,0,.25);backdrop-filter:blur(10px)}
-.hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--a),var(--b))}
-.hdr h1{font-size:21px;font-weight:900;flex:1}
-.ib{width:40px;height:40px;border-radius:50%;background:var(--card2);font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ib:active{transform:scale(.92)}
-.nav{display:flex;flex-shrink:0;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav button{flex:1;padding:9px 0 8px;background:none;color:var(--muted);font-size:10.5px;font-weight:700;position:relative}
-.nav button span{display:block;font-size:22px}
-.nav button.on{color:var(--a)}
-.nbadge{position:absolute;top:3px;left:calc(50% + 8px);min-width:17px;height:17px;border-radius:9px;background:var(--a);color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
-.av{border-radius:50%;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0}
-.vb{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#2d8cff;font-size:10px;color:#fff;margin-left:4px;vertical-align:middle}
-.filters{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;flex-shrink:0}
-.filters::-webkit-scrollbar{display:none}
-.deck{flex:1;padding:4px 14px 12px;overflow-y:auto;min-height:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gc{aspect-ratio:3/4;border-radius:20px;overflow:hidden;position:relative;background-size:cover;background-position:center;background-color:var(--card);border:1px solid var(--line);display:flex;align-items:flex-end}
-.gc .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 5%,transparent 55%)}
-.gi{position:relative;padding:10px;width:100%;color:#fff}
-.gn{font-size:15px;font-weight:800;line-height:1.25}
-.gs{font-size:11.5px;opacity:.9;margin-top:2px}
-.gs b{color:var(--b)}
-.gh{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);font-size:19px;z-index:2}
-.gh.hide{right:auto;left:8px}
-.gh:active{transform:scale(.9)}
-.tipc{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 25%,transparent),color-mix(in srgb,var(--b) 18%,transparent));border:1px solid var(--line);font-size:13.5px;line-height:1.5}
-.empty{text-align:center;color:var(--muted);padding:50px 24px;line-height:1.7}
-.empty b{display:block;font-size:44px;margin-bottom:8px}
-.ov{position:fixed;inset:0;z-index:250;background:var(--bg);display:none;flex-direction:column}
-.ov.show{display:flex}
-.pdet{position:relative;height:46vh;background-size:cover;background-position:center;background-color:var(--card);flex-shrink:0}
-.pdet .shade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 2%,transparent 60%)}
-.sheetbg{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center}
-.sheetbg.show{display:flex}
-.sheet{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 18px 26px}
-.sheet h3{font-size:19px;font-weight:800;margin-bottom:10px}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.cmp div{aspect-ratio:3/4;border-radius:16px;background-size:cover;background-position:center;background-color:var(--card);position:relative;border:1px solid var(--line)}
-.cmp small{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11px;padding:5px;background:rgba(0,0,0,.6);border-radius:0 0 16px 16px;color:#fff}
-.photoPick{width:150px;height:190px;margin:10px auto;border-radius:22px;border:2px dashed var(--line);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;cursor:pointer;background-color:var(--bg2)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:900;background:var(--card2);border:1px solid var(--a);padding:11px 18px;border-radius:14px;font-size:14px;max-width:90%;text-align:center;display:none}
-.toast.show{display:block}
-.loader{width:34px;height:34px;margin:30px auto;border-radius:50%;border:3px solid var(--line);border-top-color:var(--a);animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-</style>
-</head>
-<body>
-
-<div class="screen active" id="sAuth"><div class="scroll"><div class="center" style="padding-top:8vh">
-  <div class="logo"><span class="gtext">Love Guru</span> 💘</div>
-  <div class="tag">Single लोकांसाठी सुरक्षित, AI-संरक्षित Dating</div>
-  <div class="box">
-    <label class="l">Email</label><input class="inp" id="aEmail" type="email" placeholder="you@example.com" autocomplete="email">
-    <label class="l">Password</label><input class="inp" id="aPass" type="password" placeholder="किमान 6 अक्षरे" autocomplete="current-password">
-    <button class="btn" id="aBtn" onclick="doAuth()">Login</button>
-    <button class="link" id="aSwitch" onclick="switchAuth()">नवीन आहात? Join करा</button>
-    <div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5">Join करून तुम्ही मान्य करता: तुम्ही 18+ आहात, Single आहात आणि खरी माहिती द्याल. 🛡️ Guru AI सर्व activity वर लक्ष ठेवतो.</div>
-  </div>
-</div></div></div>
-
-<div class="screen" id="sOnb">
-  <div class="steps center" id="obSteps"><i></i><i></i><i></i></div>
-  <div class="scroll"><div class="center" style="padding:14px 0 30px">
-    <div id="ob1">
-      <div class="box"><h3 style="margin-bottom:6px">👋 तुमची ओळख</h3>
-        <label class="l">नाव</label><input class="inp" id="oName" maxlength="30" placeholder="तुमचे नाव">
-        <label class="l">Gender</label><div class="chips" id="oGender"></div>
-        <label class="l">जन्मतारीख (18+ आवश्यक)</label><input class="inp" id="oDob" type="date">
-      </div>
-    </div>
-    <div id="ob2" style="display:none">
-      <div class="box"><h3 style="margin-bottom:6px">💞 तुम्हाला कोण हवे?</h3>
-        <label class="l">मला भेटायचे आहे</label><div class="chips" id="oInto"></div>
-        <label class="l">शहर</label><input class="inp" id="oCity" maxlength="40" placeholder="उदा. पुणे">
-        <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px"><input type="checkbox" id="oSingle" style="width:20px;height:20px"> मी Single आहे आणि 18+ आहे</label>
-      </div>
-    </div>
-    <div id="ob3" style="display:none">
-      <div class="box"><h3 style="margin-bottom:6px">📸 Photo आणि Bio</h3>
-        <div class="photoPick" id="oPhoto" onclick="$('oFile').click()">📷<br>Photo निवडा</div>
-        <input type="file" id="oFile" accept="image/*" hidden onchange="pickPhoto(event)">
-        <label class="l">माझ्याबद्दल (फोन नंबर/link टाकू नका)</label>
-        <textarea class="inp" id="oBio" rows="3" maxlength="200" placeholder="थोडक्यात स्वतःबद्दल..."></textarea>
-        <label class="l">आवड (3+ निवडा)</label><div class="chips" id="oInt"></div>
-        <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:8px">🛡️ Profile तयार झाल्यावर <b>Me</b> मध्ये Face Verify करा — ✔ badge मिळते.</p>
-      </div>
-    </div>
-    <div style="padding:0 16px;display:flex;gap:10px">
-      <button class="btn ghost" id="obBack" onclick="obGo(-1)" style="display:none">मागे</button>
-      <button class="btn" id="obNext" onclick="obGo(1)">पुढे</button>
-    </div>
-  </div></div>
-</div>
-
-<div class="screen" id="sApp">
-  <div class="hdr"><h1><span class="gtext">Love Guru</span> 💘</h1><button class="ib" onclick="location.href='me.html'">⚙️</button></div>
-  <div class="filters" id="discFilters"></div>
-  <div class="deck" id="deck"></div>
-  <nav class="nav">
-    <button class="on"><span>🔥</span>Discover</button>
-    <button onclick="location.href='chats.html'"><span>💬</span>Chats<b class="nbadge" id="nbChats"></b></button>
-    <button onclick="location.href='guru.html'"><span>🤖</span>Guru AI</button>
-    <button onclick="location.href='me.html'"><span>👤</span>Me</button>
-  </nav>
-</div>
-
-<div class="ov" id="ovProf"><div class="scroll" id="pvBody"></div></div>
-
-<div class="sheetbg" id="sheetBg" onclick="if(event.target.id==='sheetBg')closeSheet()"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
-
-<script>
-const SB_URL="https://eqglttfffhvoyvrclzse.supabase.co";
-const SB_KEY="sb_publishable_rR4xxl0dW5DJrhhjqiFHLw_uJ-HakAb";
-const AI_URL="https://gyan-setu-self.vercel.app/api/chat";
-const sb=supabase.createClient(SB_URL,SB_KEY);
-
-let me=null,prof=null,authMode="login";
-let myLikes=new Set(),likedMe=new Set(),blocked=new Set(),passed=new Set();
-let pcache={},onlineSet=new Set();
-let deckList=[],filt={verified:false,city:"",age:"all",gender:"all",online:false};
-let settings=JSON.parse(localStorage.getItem("lg_settings")||'{"theme":"rose","sound":true}');
-document.documentElement.dataset.theme=settings.theme||"rose";
-
-const $=id=>document.getElementById(id);
-const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ageOf=d=>{if(!d)return"";const b=new Date(d),n=new Date();let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a};
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),3000)}
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id))}
-function openSheet(h){$("sheet").innerHTML=h;$("sheetBg").classList.add("show")}
-function closeSheet(){$("sheetBg").classList.remove("show")}
-const prevTxt=c=>{c=String(c||"");const m=c.match(/^::(img|vid|aud)::/);return m?({img:"📷 Photo",vid:"🎥 Video",aud:"🎤 Voice message"})[m[1]]:c};
-const newAcct=p=>(Date.now()-new Date(p.created_at))<7*864e5;
-const vbadgeU=p=>p.verified?'<span class="vb">✓</span>':'<span style="font-size:11px;opacity:.7;font-weight:600">• Unverified</span>';
-function ping(){if(!settings.sound)return;try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();c.close()},120)}catch(_){}}
-const matches=()=>[...myLikes].filter(i=>likedMe.has(i)&&!blocked.has(i)&&pcache[i]);
-
-const SEVERE=[/\botp\b/i,/\bcvv\b/i,/password|पासवर्ड/i,/\bupi\b|gpay|phonepe|paytm|google ?pay/i,/gift ?card/i,/bitcoin|crypto|invest(ment)?|गुंतवणूक/i,/western union/i,/(account|खाते)\s*(no|number|क्रमांक)/i,/\bifsc\b/i,/पैसे\s*(पाठव|दे|हवे)|paise\s*(pathav|de|have)|send (me )?money|रक्कम\s*पाठव|money transfer/i,/loan|कर्ज/i,/aadhaar|आधार\s*(क्रमांक|नंबर|number)|pan card/i];
-const MEDIUM=[/https?:\/\/|www\.|bit\.ly|t\.me\//i,/(?:\+?91[\s-]?)?[6-9]\d{9}/,/whatsapp|telegram|insta(gram)?\s*(id|handle)|snap(chat)?/i,/nude|न्यूड|naked|sex\b|सेक्स/i,/private (video|show)|paid (video|call)/i];
-function guard(t){
-  t=String(t||"");if(/^::(img|vid|aud)::/.test(t))return{lvl:0};
-  for(const r of SEVERE)if(r.test(t))return{lvl:2,why:"पैसे/OTP/बँक/ओळखपत्र संबंधित मजकूर"};
-  for(const r of MEDIUM)if(r.test(t))return{lvl:1,why:"phone/link/बाहेर जाण्याचा प्रयत्न किंवा अश्लील मजकूर"};
-  return{lvl:0};
-}
-
-function switchAuth(){
-  authMode=authMode==="login"?"signup":"login";
-  $("aBtn").textContent=authMode==="login"?"Login":"Join करा 💘";
-  $("aSwitch").textContent=authMode==="login"?"नवीन आहात? Join करा":"आधीच account आहे? Login";
-}
-async function doAuth(){
-  const email=$("aEmail").value.trim(),pw=$("aPass").value;
-  if(!email||pw.length<6)return toast("Email आणि किमान 6 अक्षरांचा password टाका");
-  $("aBtn").disabled=true;
-  try{
-    if(authMode==="signup"){
-      const {data,error}=await sb.auth.signUp({email,password:pw});
-      if(error)throw error;
-      if(!data.session){toast("📧 Email confirm करा आणि मग Login करा");switchAuth();return}
-    }else{
-      const {error}=await sb.auth.signInWithPassword({email,password:pw});
-      if(error)throw error;
-    }
-    await boot();
-  }catch(err){toast(err.message||"Error")}
-  finally{$("aBtn").disabled=false}
-}
-async function boot(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){show("sAuth");return}
-  me=session.user;
-  const {data,error}=await sb.from("lg_profiles").select("*").eq("id",me.id).maybeSingle();
-  if(error)toast("DB error: "+error.message+" (SQL run केले का?)");
-  if(!data){startOnb();return}
-  prof=data;pcache[me.id]=prof;
-  await enterApp();
-}
-
-let ob={gender:"",into:"",interests:[],photo:"",step:1};
-const INTERESTS=["🎵 संगीत","✈️ प्रवास","🍕 खाणे","📚 वाचन","🎬 सिनेमा","🏏 क्रिकेट","💪 Fitness","🎮 Gaming","🎨 Art","🍳 स्वयंपाक","🐶 Pets","📷 Photography","💻 Tech","🌿 Nature","💃 Dance"];
-function chipsInit(id,opts,multi,sel,cb){
-  const box=$(id),draw=()=>{box.innerHTML=opts.map(o=>`<span class="chip ${(multi?sel().includes(o):sel()===o)?"on":""}" data-v="${e(o)}">${e(o)}</span>`).join("")};
-  box.onclick=ev=>{const c=ev.target.closest(".chip");if(!c)return;cb(c.dataset.v);draw()};draw();
-}
-function startOnb(){
-  ob={gender:"",into:"",interests:[],photo:"",step:1};
-  chipsInit("oGender",["Male","Female","Other"],false,()=>ob.gender,v=>ob.gender=v);
-  chipsInit("oInto",["Male","Female","Everyone"],false,()=>ob.into,v=>ob.into=v);
-  chipsInit("oInt",INTERESTS,true,()=>ob.interests,v=>{ob.interests=ob.interests.includes(v)?ob.interests.filter(x=>x!==v):[...ob.interests,v].slice(0,8)});
-  obShow();show("sOnb");
-}
-function obShow(){
-  for(let i=1;i<=3;i++)$("ob"+i).style.display=i===ob.step?"block":"none";
-  document.querySelectorAll("#obSteps i").forEach((x,i)=>x.classList.toggle("on",i<ob.step));
-  $("obBack").style.display=ob.step>1?"block":"none";
-  $("obNext").textContent=ob.step===3?"सुरू करा 🚀":"पुढे";
-}
-function pickPhoto(ev){
-  const f=ev.target.files[0];if(!f)return;
-  const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{
-    const s=Math.min(1,520/Math.max(img.width,img.height)),c=document.createElement("canvas");
-    c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    ob.photo=c.toDataURL("image/jpeg",.72);$("oPhoto").style.backgroundImage=`url(${ob.photo})`;$("oPhoto").innerHTML="";
-  };img.src=r.result};r.readAsDataURL(f);
-}
-async function obGo(d){
-  if(d>0){
-    if(ob.step===1){
-      if(!$("oName").value.trim())return toast("नाव लिहा");
-      if(!ob.gender)return toast("Gender निवडा");
-      const a=ageOf($("oDob").value);
-      if(!$("oDob").value||a<18)return toast("18 वर्षांपेक्षा जास्त वय आवश्यक आहे");
-      if(a>80)return toast("जन्मतारीख तपासा");
-    }
-    if(ob.step===2){
-      if(!ob.into)return toast("तुम्हाला कोण हवे ते निवडा");
-      if(!$("oSingle").checked)return toast("हे app फक्त Single लोकांसाठी आहे");
-    }
-    if(ob.step===3){
-      if(!ob.photo)return toast("Profile photo आवश्यक आहे");
-      if(ob.interests.length<3)return toast("किमान 3 आवड निवडा");
-      if(guard($("oBio").value).lvl>=1)return toast("🛡️ Bio मध्ये phone/link/पैसे संबंधित मजकूर चालणार नाही");
-      await saveProfile();return;
-    }
-  }
-  ob.step=Math.max(1,Math.min(3,ob.step+d));obShow();
-}
-async function saveProfile(){
-  const row={id:me.id,name:$("oName").value.trim(),gender:ob.gender,interested_in:ob.into,birth_date:$("oDob").value,
-    city:$("oCity").value.trim(),bio:$("oBio").value.trim(),interests:ob.interests,photo:ob.photo,status:"Single"};
-  $("obNext").disabled=true;
-  const {data,error}=await sb.from("lg_profiles").upsert(row).select().single();
-  $("obNext").disabled=false;
-  if(error)return toast("Save झाले नाही: "+error.message);
-  prof=data;pcache[me.id]=prof;
-  await enterApp();
-}
-
-async function enterApp(){
-  show("sApp");
-  $("deck").innerHTML='<div class="loader"></div>';
-  await loadSocial();
-  refreshBadge();
-  await loadDeck();
-  startRealtime();
-}
-async function loadSocial(){
-  const [a,b,c]=await Promise.all([
-    sb.from("lg_likes").select("to_id").eq("from_id",me.id),
-    sb.from("lg_likes").select("from_id").eq("to_id",me.id),
-    sb.from("lg_blocks").select("blocked").eq("blocker",me.id)]);
-  myLikes=new Set((a.data||[]).map(x=>x.to_id));
-  likedMe=new Set((b.data||[]).map(x=>x.from_id));
-  blocked=new Set((c.data||[]).map(x=>x.blocked));
-  await fetchProfiles([...myLikes,...likedMe]);
-}
-async function fetchProfiles(ids){
-  const need=[...new Set(ids)].filter(i=>!pcache[i]);if(!need.length)return;
-  const {data}=await sb.from("lg_profiles").select("*").in("id",need);
-  (data||[]).forEach(p=>pcache[p.id]=p);
-}
-async function refreshBadge(){
-  const {count}=await sb.from("lg_messages").select("id",{count:"exact",head:true}).eq("receiver_id",me.id).eq("is_read",false).or("kind.is.null,kind.neq.call");
-  setBadge(count||0);
-}
-let unreadN=0;
-function setBadge(n){unreadN=n;const b=$("nbChats");b.textContent=n>99?"99+":n;b.style.display=n?"flex":"none"}
-
-async function loadDeck(){
-  const {data,error}=await sb.from("lg_profiles").select("*").neq("id",me.id).eq("paused",false).order("created_at",{ascending:false}).limit(300);
-  if(error){$("deck").innerHTML=`<div class="empty"><b>⚠️</b>${e(error.message)}</div>`;return}
-  (data||[]).forEach(p=>pcache[p.id]=p);
-  deckList=(data||[]).filter(p=>ageOf(p.birth_date)>=18);
-  renderFilters();renderDeck();
-}
-function candidates(){
-  const on=p=>onlineSet.has(p.id)&&p.show_online!==false;
-  return deckList.filter(p=>!blocked.has(p.id)&&!passed.has(p.id)
-    &&(filt.gender==="all"||p.gender===filt.gender)
-    &&(!filt.verified||p.verified)&&(!filt.online||on(p))
-    &&(!filt.city||(p.city||"").toLowerCase().includes(filt.city.toLowerCase()))
-    &&(filt.age==="all"||(filt.age==="18"&&ageOf(p.birth_date)<=25)||(filt.age==="26"&&ageOf(p.birth_date)>25&&ageOf(p.birth_date)<=35)||(filt.age==="36"&&ageOf(p.birth_date)>35)))
-    .sort((x,y)=>on(y)-on(x));
-}
-function setF(k,v){filt[k]=v;renderFilters();renderDeck()}
-function renderFilters(){
-  $("discFilters").innerHTML=`
-   <button class="chip ${filt.online?"on":""}" onclick="setF('online',!filt.online)">🟢 Online</button>
-   <button class="chip ${filt.gender==="all"?"on":""}" onclick="setF('gender','all')">सर्व</button>
-   <button class="chip ${filt.gender==="Female"?"on":""}" onclick="setF('gender','Female')">👩 मुली</button>
-   <button class="chip ${filt.gender==="Male"?"on":""}" onclick="setF('gender','Male')">👨 मुलगे</button>
-   <button class="chip ${filt.verified?"on":""}" onclick="setF('verified',!filt.verified)">✓ Verified</button>
-   <button class="chip ${filt.age==="all"?"on":""}" onclick="setF('age','all')">सर्व वय</button>
-   <button class="chip ${filt.age==="18"?"on":""}" onclick="setF('age','18')">18-25</button>
-   <button class="chip ${filt.age==="26"?"on":""}" onclick="setF('age','26')">26-35</button>
-   <button class="chip ${filt.age==="36"?"on":""}" onclick="setF('age','36')">36+</button>
-   <button class="chip ${filt.city?"on":""}" onclick="askCity()">📍 ${e(filt.city||"शहर")}</button>`;
-}
-function askCity(){const c=prompt("शहर (रिकामे सोडा = सर्व)",filt.city);if(c===null)return;setF("city",c.trim())}
-function compat(p){
-  const a=prof?.interests||[],b=p.interests||[];if(!a.length||!b.length)return 0;
-  const c=b.filter(x=>a.includes(x)).length;
-  return Math.min(99,Math.round(45+55*c/Math.max(3,Math.min(a.length,b.length))));
-}
-function renderDeck(){
-  const list=candidates();
-  $("deck").innerHTML=`<div class="grid">`+list.map(p=>`<div class="gc" style="background-image:url(${p.photo||""})" onclick="viewProfile('${p.id}')"></div>`).join("")+`</div>`;
-}
-async function likeUser(id){
-  if(myLikes.has(id))return;
-  const {error}=await sb.from("lg_likes").insert({from_id:me.id,to_id:id});
-  if(error&&!/duplicate/i.test(error.message))return toast("Like झाले नाही: "+error.message);
-  myLikes.add(id);
-  if($("ovProf").classList.contains("show"))closeProf();
-  renderDeck();
-  if(likedMe.has(id)){toast("💘 It's a Match! "+(pcache[id]?.name||""));setTimeout(()=>location.href="chats.html?chat="+id,900)}
-  else toast("❤️ Like पाठवला");
-}
-async function unlikeUser(id){
-  if(!myLikes.has(id))return;
-  if(likedMe.has(id)&&!confirm("हा Match आहे. Unlike केल्यास Match संपेल आणि chat/call बंद होईल. खात्री?"))return;
-  const {error}=await sb.from("lg_likes").delete().eq("from_id",me.id).eq("to_id",id);
-  if(error)return toast("Unlike झाले नाही: "+error.message);
-  myLikes.delete(id);toast("💔 Unlike केले");renderDeck();
-  if($("ovProf").classList.contains("show"))viewProfile(id);
-}
-
-async function viewProfile(id){
-  await fetchProfiles([id]);const p=pcache[id];if(!p)return;
-  const m=matches().includes(id),a=p.show_age===false?"":", "+ageOf(p.birth_date),c=compat(p);
-  $("pvBody").innerHTML=`
-   <div class="pdet" style="background-image:url(${p.photo||""})"><div class="shade"></div>
-     <button class="ib" style="position:absolute;left:12px;top:12px;background:rgba(0,0,0,.5);color:#fff" onclick="closeProf()">‹</button></div>
-   <div style="padding:0 18px 30px;margin-top:-30px;position:relative">
-     <h2 style="font-size:28px;font-weight:900">${e(p.name)}${a} ${vbadgeU(p)}</h2>
-     <div style="color:var(--muted);margin-top:4px">📍 ${e(p.city||"—")} • Single ${newAcct(p)?"• 🆕 नवीन":""}${c?" • 💞 "+c+"% match":""}</div>
-     <p style="margin:14px 0;line-height:1.6">${e(p.bio||"")}</p>
-     <div class="chips">${(p.interests||[]).map(i=>`<span class="chip">${e(i)}</span>`).join("")}</div>
-     <div style="display:flex;gap:10px;margin-top:14px">
-       ${m?`<button class="btn" onclick="location.href='chats.html?chat=${id}'">💬 Message</button>`:(myLikes.has(id)?`<button class="btn ghost" onclick="unlikeUser('${id}')">💔 Unlike (Like पाठवला)</button>`:`<button class="btn" onclick="likeUser('${id}')">❤️ Like</button>`)}
-       <button class="btn ghost" onclick="faceScan('${id}')">🔍 Face Scan</button>
-     </div>
-     <div style="display:flex;gap:10px;margin-top:6px">
-       ${m?`<button class="link" onclick="unlikeUser('${id}')">💔 Unlike</button>`:""}
-       <button class="link" onclick="reportUser('${id}')">🚩 Report</button>
-       <button class="link" style="color:var(--bad)" onclick="blockUser('${id}')">🚫 Block</button>
-     </div>
-   </div>`;
-  $("ovProf").classList.add("show");
-}
-function closeProf(){$("ovProf").classList.remove("show")}
-
-const gKey=g=>g==="Male"?"male":g==="Female"?"female":null;
-const gLabel=g=>g==="male"?"मुलगा":g==="female"?"मुलगी":"अस्पष्ट";
-async function callAI(question,image,ms){
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||30000);
-  try{
-    const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({question,image:image||null,imageType:image?"image/jpeg":null})});
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const d=await r.json();return d.answer||d.message||d.response||d.text||"";
-  }finally{clearTimeout(tm)}
-}
-async function aiFace(img){
-  try{
-    const a=await callAI('Look at this photo. Reply ONLY with JSON, no other text: {"faces":<number of human faces>,"real_live_person":<true if a real live person, false if a photo of a screen/printed photo/drawing>,"apparent_gender":"male"|"female"|"unclear","confidence":<0-100>}. apparent_gender is only your visual impression of the person\'s presented gender; answer "unclear" if not sure.',img);
-    const m=a.match(/\{[\s\S]*\}/);if(!m)return null;const j=JSON.parse(m[0]);
-    const g=String(j.apparent_gender||"").toLowerCase();
-    return{faces:Number(j.faces)||0,real:j.real_live_person!==false,g:g==="male"||g==="female"?g:"unclear",c:Number(j.confidence)||0};
-  }catch(_){return null}
-}
-function gcLine(p){
-  const g=p.ai_gender;if(!g||g==="unclear")return p.verified?"🤖 AI ला selfie वरून स्पष्ट अंदाज करता आला नाही.":"";
-  if(p.gender_check==="match")return"🤖 AI ने live selfie बघून अंदाज केला: <b>"+gLabel(g)+"</b> — profile शी जुळते ✅";
-  if(p.gender_check==="corrected")return"🤖 AI ने live selfie बघून ठरवले: <b>"+gLabel(g)+"</b> (profile gender AI नुसार ठेवला आहे) ✅";
-  if(p.gender_check==="mismatch")return"⚠️ AI अंदाज: <b>"+gLabel(g)+"</b>, पण profile वर <b>"+e(p.gender)+"</b> आहे. अंदाज चुकूही शकतो — स्वतः खात्री करा, काळजी घ्या.";
-  return"🤖 AI अंदाज: <b>"+gLabel(g)+"</b>";
-}
-async function faceScan(id){
-  await fetchProfiles([id]);const p=pcache[id];if(!p)return;
-  openSheet(`<h3>🔍 Face Scan: ${e(p.name)}</h3>
-   <div class="cmp"><div style="background-image:url(${p.photo||""})"><small>Profile photo</small></div>
-   <div style="background-image:url(${p.selfie||""})">${p.selfie?"":'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-align:center;padding:8px">Live selfie नाही</span>'}<small>Live selfie ${p.verified?"✓":""}</small></div></div>
-   <p style="font-size:13.5px;line-height:1.6;color:${p.verified?"var(--ok)":"var(--bad)"}">${p.verified?"✅ या व्यक्तीने live camera face-check पूर्ण केला आहे. दोन्ही चेहरे तुम्ही स्वतः जुळवून पहा.":"⚠️ ही व्यक्ती अजून verified नाही. Verify होईपर्यंत personal माहिती/पैसे देऊ नका."}</p>
-   <div id="gcOut" style="font-size:13.5px;line-height:1.6;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)${gcLine(p)?"":";display:none"}">${gcLine(p)}</div>
-   ${p.photo?`<button class="btn ghost" onclick="$('gcOut').style.display='block';aiPhotoCheck('${id}')">🤖 AI ने photo तपासा (मुलगा/मुलगी)</button>`:""}
-   ${p.verified?"":`<button class="btn" onclick="reqVerify('${id}')">🛡️ Verification मागा</button>`}
-   <p style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5">AI फक्त अंदाज देतो, तो १००% बरोबर नसतो. कोणावर अन्याय करू नका; संशय असल्यास Report करा.</p>
-   <button class="btn ghost" onclick="closeSheet()">बंद करा</button>`);
-}
-async function aiPhotoCheck(id){
-  const p=pcache[id];if(!p||!p.photo)return;
-  const out=$("gcOut");out.innerHTML="🤖 AI तपासत आहे...";
-  const ai=await aiFace(p.photo);
-  if(!ai){out.textContent="AI उपलब्ध नाही, नंतर प्रयत्न करा.";return}
-  if(ai.faces!==1){out.innerHTML="🤖 Photo मध्ये एक स्पष्ट चेहरा दिसला नाही ("+ai.faces+" चेहरे). सावध रहा.";return}
-  const dec=gKey(p.gender);
-  if(ai.g==="unclear"||ai.c<60)out.innerHTML="🤖 AI ला photo वरून स्पष्ट अंदाज करता आला नाही.";
-  else if(!dec)out.innerHTML="🤖 AI अंदाज: <b>"+gLabel(ai.g)+"</b>";
-  else if(ai.g===dec)out.innerHTML="🤖 AI ने photo बघून अंदाज केला: <b>"+gLabel(ai.g)+"</b> — profile शी जुळते ✅";
-  else out.innerHTML="⚠️ AI अंदाज: <b>"+gLabel(ai.g)+"</b>, पण profile वर <b>"+e(p.gender)+"</b> आहे. अंदाज चुकूही शकतो — स्वतः खात्री करा.";
-}
-async function reqVerify(id){
-  if(!matches().includes(id))return toast("Match झाल्यावरच request पाठवता येते");
-  await sb.from("lg_messages").insert({sender_id:me.id,receiver_id:id,content:"🛡️ कृपया तुमचा Face Verification पूर्ण करा (Me → Face Verify).",kind:"system"});
-  closeSheet();toast("Request पाठवली");
-}
-async function reportUser(id,reason,auto){
-  reason=reason||prompt("Report चे कारण? (fraud / fake / abuse / नको असलेला मजकूर)");if(!reason)return;
-  await sb.from("lg_reports").insert({reporter:me.id,target:id,reason,detail:"",auto:!!auto});
-  if(!auto)toast("🚩 Report नोंदवला. धन्यवाद!");
-}
-async function blockUser(id){
-  if(!confirm("या व्यक्तीला block करायचे?"))return;
-  await sb.from("lg_blocks").insert({blocker:me.id,blocked:id});
-  blocked.add(id);closeProf();renderDeck();toast("🚫 Block केले");
-}
-
-function startRealtime(){
-  sb.channel("lg-rt-"+me.id)
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"lg_messages",filter:"receiver_id=eq."+me.id},async({new:m})=>{
-      if(blocked.has(m.sender_id))return;
-      if(m.kind!=="call")setBadge(unreadN+1);
-      await fetchProfiles([m.sender_id]);ping();
-      toast("💬 "+(pcache[m.sender_id]?.name||"")+": "+prevTxt(m.content).slice(0,40));
-      const g=guard(m.content);if(g.lvl===2)reportUser(m.sender_id,"AI auto-flag: "+g.why,true);
-   })
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"lg_likes",filter:"to_id=eq."+me.id},async({new:l})=>{
-      likedMe.add(l.from_id);await fetchProfiles([l.from_id]);ping();
-      toast(myLikes.has(l.from_id)?"💘 नवीन Match! "+(pcache[l.from_id]?.name||""):"❤️ कोणीतरी तुम्हाला Like केले");
-      renderDeck();
-   })
-   .on("postgres_changes",{event:"DELETE",schema:"public",table:"lg_likes"},({old:l})=>{
-      if(!l||l.to_id!==me.id)return;
-      likedMe.delete(l.from_id);renderDeck();
-   }).subscribe();
-
-  sb.channel("lg-user-"+me.id)
-   .on("broadcast",{event:"invite"},({payload})=>{toast("📞 "+(payload.name||"कोणीतरी")+" call करत आहे — Chats उघडा");ping()})
-   .subscribe();
-
-  const pres=sb.channel("lg-presence",{config:{presence:{key:me.id}}});
-  pres.on("presence",{event:"sync"},()=>{
-    onlineSet=new Set(Object.keys(pres.presenceState()));onlineSet.delete(me.id);
-    if(!$("ovProf").classList.contains("show"))renderDeck();
-  }).subscribe(async s=>{if(s==="SUBSCRIBED")await pres.track({at:Date.now()})});
-}
-
-$("aPass").addEventListener("keydown",ev=>{if(ev.key==="Enter")doAuth()});
-boot();
-</script>
-<script>
-/* Instagram-style skin */
-(()=>{
-const css=`
-html[data-theme]{--bg:#000;--bg2:#000;--card:#121212;--card2:#262626;--line:#262626;--text:#f5f5f5;--muted:#a8a8a8;--a:#0095f6;--b:#a033ff;--ig:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
-html[data-theme=light]{--bg:#fff;--bg2:#fff;--card:#fafafa;--card2:#efefef;--line:#dbdbdb;--text:#262626;--muted:#737373}
-.screen{background:var(--bg)!important}
-.hdr{background:var(--bg)!important;border-bottom:1px solid var(--line)}.hdr::after{display:none}
-.gtext{background:none;-webkit-text-fill-color:currentColor;font-family:'Grand Hotel','Brush Script MT',cursive;font-style:italic;font-weight:400}
-.btn{background:var(--a);box-shadow:none;border-radius:10px;font-weight:600}
-.btn.ghost{background:var(--card2)}
-.chip{border-radius:10px;background:var(--card2);border:0}.chip.on{background:var(--text);color:var(--bg)}
-.ib{background:none;position:relative;color:var(--text)}
-.ib i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff3040;display:none}
-.nav{background:var(--bg);border-top:1px solid var(--line)}
-.nav button{padding:12px 0;color:var(--text)}.nav button.on svg{stroke-width:2.8}
-svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8}
-.deck{padding:0!important}
-.stories{display:flex;gap:14px;padding:10px 12px 8px;overflow-x:auto;border-bottom:1px solid var(--line)}.stories::-webkit-scrollbar{display:none}
-.sti{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;width:68px;position:relative;padding-top:20px}
-.sti small{font-size:11.5px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.note{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--card2);border-radius:14px;padding:3px 8px;font-size:10px;font-style:normal;white-space:nowrap;max-width:76px;overflow:hidden;text-overflow:ellipsis;z-index:1}
-.ring{padding:2.5px;border-radius:50%;background:var(--ig);display:inline-flex}.ring.seen{background:var(--line)}.ring .av{border:2.5px solid var(--bg)}
-.post{padding-bottom:12px}
-.ph{display:flex;align-items:center;gap:10px;padding:8px 12px}
-.mini{background:none;font-size:16px;color:var(--muted)}
-.pimg{width:100%;aspect-ratio:4/5;background-size:cover;background-position:center;background-color:var(--card)}
-.act{display:flex;gap:16px;padding:10px 12px 2px;align-items:center}.act button{background:none;padding:0;display:flex;color:var(--text)}
-.act .on svg{fill:#ff3040;stroke:#ff3040}.act span{margin-left:auto;font-size:12px;color:var(--muted)}
-.cap{padding:2px 12px;font-size:13.5px;line-height:1.5}.cap em{color:#4aa8ff;font-style:normal}
-.sbx{padding:10px 12px}.sbx input{width:100%;padding:10px 14px;border-radius:10px;border:0;background:var(--card2);font-size:15px;outline:0}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.g3 div{aspect-ratio:1;background-size:cover;background-position:center;background-color:var(--card)}
-.reels{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory}.reels::-webkit-scrollbar{display:none}
-.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background-size:cover;background-position:center;background-color:var(--card);color:#fff}
-.rs{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),transparent 50%)}
-.rr{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:20px}.rr button{background:none;color:#fff}.rr .on svg{fill:#ff3040;stroke:#ff3040}
-.rb{position:absolute;left:12px;right:70px;bottom:16px}.rb p{font-size:13px;margin-top:6px;line-height:1.4}
-.rb .f{border:1px solid #fff;background:none;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;margin-left:6px}
-.nr{display:flex;align-items:center;gap:12px;padding:10px 0}
-#igSt{display:none;position:fixed;inset:0;z-index:600;background:#000;flex-direction:column;color:#fff}
-.sbar2{height:3px;background:#555;margin:8px 10px;border-radius:3px;overflow:hidden}.sbar2 i{display:block;height:100%;background:#fff;animation:fl 5s linear forwards}@keyframes fl{from{width:0}to{width:100%}}
-.sh{display:flex;align-items:center;gap:8px;padding:4px 12px}.sh b{flex:0}.sh small{flex:1;opacity:.7}.sh button{background:none;font-size:22px}
-.sbody{flex:1;background-size:contain;background-repeat:no-repeat;background-position:center;display:flex}.sbody div{flex:1}
-.sf{display:flex;gap:10px;padding:12px}.sf .btn{flex:1;margin:0}`;
-const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
-if(!$("sApp"))return; /* baki pages var fakt look lagto */
-
-const P={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',reel:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8l6 4-6 4z"/>',heart:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.5-8 11-8 11z"/>',chat:'<path d="M21 12a8 8 0 01-11.500 7.200L3 21l1.800-6A8 8 0 1121 12z"/>',send:'<path d="M22 3L9.500 13.500M22 3l-7 18-5.500-7.500L2 9z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>'};
-const ic=n=>`<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
-const av=(u,s)=>`<div class="av" style="width:${s}px;height:${s}px;background-image:url(${u||""})"></div>`;
-let T="home",lastT="",SQ="",stT;const seen=new Set();
-
-document.querySelector("#sApp .hdr").innerHTML=`<h1><span class="gtext" style="font-size:30px">Love Guru</span></h1><button class="ib" onclick="igNotif()">${ic("heart")}<i id="ndot"></i></button><button class="ib" onclick="location.href='chats.html'">${ic("send")}</button>`;
-document.querySelector("#sApp .nav").innerHTML=`<button data-t="home" class="on" onclick="igTab('home')">${ic("home")}</button><button data-t="search" onclick="igTab('search')">${ic("search")}</button><button data-t="reels" onclick="igTab('reels')">${ic("reel")}</button><button onclick="location.href='chats.html'">${ic("chat")}<b class="nbadge" id="nbChats"></b></button><button onclick="location.href='me.html'">${ic("user")}</button>`;
-$("discFilters").style.display="none";
-
-window.igTab=t=>{T=t;document.querySelectorAll("#sApp .nav [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("discFilters").style.display=t==="search"?"flex":"none";renderDeck()};
-window.igShare=()=>{navigator.share?navigator.share({title:"Love Guru 💘",url:location.href}).catch(()=>{}):toast("Link copy करा: "+location.href)};
-window.igChat=(id,m)=>m?location.href="chats.html?chat="+id:toast("💬 Message साठी आधी Match व्हा");
-const heartBtn=(p,c)=>{const l=myLikes.has(p.id);return`<button class="${l?"on":""}" onclick="${l?"unlikeUser":"likeUser"}('${p.id}')">${ic("heart")}</button>`};
-
-function post(p){
-  const l=myLikes.has(p.id),mt=l&&likedMe.has(p.id),c=compat(p),a=p.show_age===false?"":", "+ageOf(p.birth_date),on=onlineSet.has(p.id)&&p.show_online!==false;
-  return`<div class="post"><div class="ph" onclick="viewProfile('${p.id}')"><div class="ring">${av(p.photo,34)}</div><div style="flex:1;font-weight:600;font-size:14px">${e(p.name)}${a} ${vbadgeU(p)}<div style="font-weight:400;font-size:12px;color:var(--muted)">${e(p.city||"")}${on?" • 🟢":""}</div></div><button class="mini" onclick="event.stopPropagation();passed.add('${p.id}');renderDeck()">✕</button></div>
-  <div class="pimg" style="background-image:url(${p.photo||""})" ondblclick="likeUser('${p.id}')" onclick="viewProfile('${p.id}')"></div>
-  <div class="act">${heartBtn(p)}<button onclick="igChat('${p.id}',${mt})">${ic("chat")}</button><button onclick="igShare()">${ic("send")}</button>${c?`<span>💞 ${c}% match</span>`:""}</div>
-  <div class="cap"><b>${e(p.name)}</b> ${e(p.bio||"")}<br>${(p.interests||[]).slice(0,4).map(i=>`<em>#${e(i.replace(/^\S+\s/,""))}</em>`).join(" ")}</div></div>`;
-}
-function home(d,L){
-  d.innerHTML=`<div class="stories"><div class="sti" onclick="location.href='me.html'"><div class="ring seen">${av(prof&&prof.photo,62)}</div><small>तुमची story</small></div>`+
-   L.slice(0,20).map(p=>`<div class="sti" onclick="igStory('${p.id}')">${p.interests&&p.interests[0]?`<i class="note">${e(p.interests[0])}</i>`:""}<div class="ring ${seen.has(p.id)?"seen":""}">${av(p.photo,62)}</div><small>${e((p.name||"").split(" ")[0])}</small></div>`).join("")+`</div>`+
-   (L.length?L.map(post).join(""):`<div class="empty"><b>🌙</b>सध्या कोणतेही post नाही.</div>`);
-}
-function srch(d){
-  d.innerHTML=`<div class="sbx"><input id="sq" placeholder="नाव, शहर किंवा आवड शोधा" value="${e(SQ)}" oninput="SQ=this.value;igRes()"></div><div id="sres"></div>`;igRes();
-}
-window.igRes=()=>{const q=SQ.toLowerCase(),R=candidates().filter(p=>!q||((p.name||"")+" "+(p.city||"")+" "+(p.interests||[]).join(" ")).toLowerCase().includes(q));
-  $("sres").innerHTML=R.length?`<div class="g3">`+R.map(p=>`<div style="background-image:url(${p.photo||""})" onclick="viewProfile('${p.id}')"></div>`).join("")+`</div>`:`<div class="empty"><b>🔍</b>काही सापडले नाही</div>`};
-function reels(d,L){
-  d.innerHTML=`<div class="reels">`+(L.length?L.map(p=>{const mt=myLikes.has(p.id)&&likedMe.has(p.id);
-   return`<div class="reel" style="background-image:url(${p.photo||""})" ondblclick="likeUser('${p.id}')"><div class="rs"></div>
-   <div class="rr">${heartBtn(p)}<button onclick="igChat('${p.id}',${mt})">${ic("chat")}</button><button onclick="igShare()">${ic("send")}</button></div>
-   <div class="rb"><div style="display:flex;align-items:center;gap:8px" onclick="viewProfile('${p.id}')">${av(p.photo,34)}<b>${e(p.name)}${p.show_age===false?"":", "+ageOf(p.birth_date)}</b>${vbadgeU(p)}${myLikes.has(p.id)?"":`<button class="f" onclick="event.stopPropagation();likeUser('${p.id}')">Like</button>`}</div><p>${e(p.bio||"")}</p></div></div>`}).join(""):`<div class="empty"><b>🌙</b>Reels संपले</div>`)+`</div>`;
-}
-window.renderDeck=()=>{
-  const d=$("deck");
-  if(T==="search"&&$("sq")&&document.activeElement===$("sq")){igRes();return}
-  const sc=()=>T==="reels"?d.querySelector(".reels"):d,o=lastT===T&&sc(),s=o?o.scrollTop:0;
-  d.style.overflow=T==="reels"?"hidden":"auto";
-  (T==="home"?home:T==="search"?srch:reels)(d,candidates());
-  if(sc())sc().scrollTop=s;lastT=T;
-  const n=$("ndot");if(n)n.style.display=[...likedMe].some(i=>!myLikes.has(i))?"block":"none";
-};
-
-window.igStory=id=>{
-  const L=candidates().slice(0,20);let i=L.findIndex(x=>x.id===id);if(i<0)return;
-  let o=$("igSt");if(!o){o=document.createElement("div");o.id="igSt";document.body.appendChild(o)}
-  const go=k=>{clearTimeout(stT);i+=k;if(i<0)i=0;if(i>=L.length)return igStClose();
-    const p=L[i];seen.add(p.id);o.style.display="flex";
-    o.innerHTML=`<div class="sbar2"><i></i></div><div class="sh">${av(p.photo,34)}<b>${e(p.name)}</b><small>${e(p.city||"")}</small><button onclick="igStClose()">✕</button></div><div class="sbody" style="background-image:url(${p.photo||""})"><div class="l"></div><div class="r"></div></div><div class="sf"><button class="btn sm" id="sLk">❤️ Like</button><button class="btn sm ghost" id="sPf">Profile</button></div>`;
-    o.querySelector(".l").onclick=()=>go(-1);o.querySelector(".r").onclick=()=>go(1);
-    $("sLk").onclick=()=>likeUser(p.id);$("sPf").onclick=()=>{igStClose();viewProfile(p.id)};
-    stT=setTimeout(()=>go(1),5000)};
-  go(0);
-};
-window.igStClose=()=>{clearTimeout(stT);const o=$("igSt");if(o)o.style.display="none";renderDeck()};
-
-window.igNotif=async()=>{
-  await fetchProfiles([...likedMe]);
-  const L=[...likedMe].filter(i=>!blocked.has(i)&&pcache[i]);
-  openSheet(`<h3>Notifications</h3>`+(L.length?L.map(i=>{const p=pcache[i],m=myLikes.has(i);
-   return`<div class="nr" onclick="closeSheet();viewProfile('${i}')">${av(p.photo,44)}<div style="flex:1;font-size:14px"><b>${e(p.name)}</b> ${m?"सोबत तुमचा 💘 Match झाला":"ने तुम्हाला Like केले"}</div>${m?`<button class="btn sm" onclick="event.stopPropagation();location.href='chats.html?chat=${i}'">Message</button>`:`<button class="btn sm" onclick="event.stopPropagation();likeUser('${i}');closeSheet()">Like back</button>`}</div>`}).join(""):`<div class="empty">अजून काही नाही 💫</div>`));
-};
-})();
-
-</script>
-</body>
-</html>
+<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Joel & Mira 3D City</title><style>
+:root{--bg:#f3f4f6;--fg:#111827;--pn:#fff;--ln:#d1d5db;--mu:#6b7280;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f14;--fg:#e5e7eb;--pn:#151b23;--ln:#2a3340;--mu:#8b95a3}}
+:root[data-theme="dark"]{--bg:#0b0f14;--fg:#e5e7eb;--pn:#151b23;--ln:#2a3340;--mu:#8b95a3}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg)}
+body{display:flex;flex-direction:column;height:100%}
+#hud{padding:7px 10px;font-size:13px;font-weight:600;background:var(--pn);border-bottom:1px solid var(--ln);white-space:nowrap;overflow-x:auto}
+#stage{flex:1;min-height:0;position:relative}#cv{width:100%;height:100%;display:block;touch-action:none}.lb{position:absolute;transform:translate(-50%,-100%);font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;white-space:nowrap}#ld{position:absolute;left:8px;top:8px;background:#000a;color:#fff;font-size:12px;padding:5px 9px;border-radius:8px}
+#ctl{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--pn);border-top:1px solid var(--ln)}
+button{border:1px solid var(--ln);background:var(--bg);color:var(--fg);border-radius:9px;padding:8px 11px;font-size:13px;white-space:nowrap}
+button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+#tabs{display:flex;background:var(--pn);border-top:1px solid var(--ln)}
+#tabs button{flex:1;border:0;border-radius:0;background:none}
+#tabs button.on{background:none;color:#2563eb;border-bottom:2px solid #2563eb}
+#tb{height:30dvh;overflow:auto;padding:10px 12px;background:var(--pn);font-size:13px;line-height:1.5}
+h3{font-size:16px;margin-bottom:3px}.th{color:var(--mu);margin:5px 0 8px}
+.r{display:flex;align-items:center;gap:8px;margin:4px 0}.r span{width:48px}
+.r i{flex:1;height:8px;border-radius:5px;background:var(--ln);overflow:hidden}.r b{display:block;height:100%}
+.lg{padding:3px 0;border-bottom:1px solid var(--ln)}.lg small{color:var(--mu)}
+</style><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script></head><body>
+<div id="hud"></div><div id="stage"><canvas id="cv"></canvas><div id="ld">⏳ 3D मॉडेल लोड होत आहेत…</div></div>
+<div id="ctl"></div>
+<div id="tabs"><button onclick="tab=0;rt()">👤 माहिती</button><button onclick="tab=1;rt()">📜 इतिहास</button><button onclick="tab=2;rt()">🔮 भविष्य</button><button onclick="tab=3;rt()">⏳ टाइम मशीन</button></div>
+<div id="tb"></div>
+<script>const ASSETS={"ch": {"character-male-a": "<BASE64_GLB_MODEL_OMITTED>", "character-male-b": "<BASE64_GLB_MODEL_OMITTED>", "character-male-c": "<BASE64_GLB_MODEL_OMITTED>", "character-male-d": "<BASE64_GLB_MODEL_OMITTED>", "character-male-e": "<BASE64_GLB_MODEL_OMITTED>", "character-male-f": "<BASE64_GLB_MODEL_OMITTED>", "character-female-a": "<BASE64_GLB_MODEL_OMITTED>", "character-female-b": "<BASE64_GLB_MODEL_OMITTED>", "character-female-c": "<BASE64_GLB_MODEL_OMITTED>", "character-female-d": "<BASE64_GLB_MODEL_OMITTED>", "character-female-e": "<BASE64_GLB_MODEL_OMITTED>", "character-female-f": "<BASE64_GLB_MODEL_OMITTED>"}, "glb": {"low-detail-building-a": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-b": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-c": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-d": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-e": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-f": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-g": "<BASE64_GLB_MODEL_OMITTED>", "low-detail-building-h": "<BASE64_GLB_MODEL_OMITTED>", "building-a": "<BASE64_GLB_MODEL_OMITTED>", "building-b": "<BASE64_GLB_MODEL_OMITTED>", "building-c": "<BASE64_GLB_MODEL_OMITTED>", "building-d": "<BASE64_GLB_MODEL_OMITTED>", "building-e": "<BASE64_GLB_MODEL_OMITTED>", "building-f": "<BASE64_GLB_MODEL_OMITTED>", "building-g": "<BASE64_GLB_MODEL_OMITTED>", "building-h": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-a": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-b": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-c": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-d": "<BASE64_GLB_MODEL_OMITTED>", "building-skyscraper-e": "<BASE64_GLB_MODEL_OMITTED>"}};</script><script>
+const $=i=>document.getElementById(i),R=Math.random,rnd=n=>R()*n;
+const W=90,H=90,T=16,DAY=120,SPD=45,YR=36,CX=45,CY=45;
+const PD=[[54,41,4],[26,64,5],[70,70,4]];
+const water=(x,y)=>PD.some(q=>Math.hypot(x-q[0],y-q[1])<q[2]);
+const ok=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!water(x,y);
+const occAt=(x,y)=>x>=0&&y>=0&&x<W&&y<H?S.occ[y*W+x]:0;
+const free=(x,y)=>ok(x,y)&&!S.occ[y*W+x]&&x!=CX&&y!=CY;
+const MN=["Arjun","Rohan","Aarav","Vihaan","Sahil","Karan","Om","Yash","Dev","Neel","Ishaan","Kabir"],FN=["Anaya","Diya","Sara","Riya","Isha","Tara","Naina","Kiara","Zoya","Aditi","Pari","Meera"];
+const nm=g=>(g=="M"?MN:FN)[rnd(12)|0];
+const ERN=["तंबू वस्ती","गाव","शहर","महानगर"];
+const TT={drink:"तहान लागली, तळ्याकडे जातोय",eat:"भूक लागली, अन्न साठ्याकडे जातोय",eat2:"झुडपातून फळे खातोय",sleep:"थकलोय, झोपायला चाललोय",forage:"अन्न गोळा करतोय",chop:"घरासाठी लाकूड तोडतोय",build:"बांधकाम करतोय",plant:"झाड/फूल लावतोय",chat:"गप्पा मारतोय",play:"खेळतोय",idle:"विचार करतोय",pray:"Hitesh देवाची प्रार्थना करतोय 🙏",drive:"गाडी चालवतोय 🚗"};
+let S,speed=10,cam={x:CX,y:CY,z:2},follow=1,sel=1,snaps={},tab=0,pair=0;
+const era=()=>{const n=S.p.length;return n<8?0:n<20?1:n<45?2:3};
+const yr=()=>Math.floor(S.t/YR);
+const byId=id=>S.p.find(p=>p.id==id);
+function log(t){S.log.unshift([yr(),t]);if(S.log.length>80)S.log.pop()}
+function mk(n,g,a,x,y,mom,dad){const p={id:S.id++,n,g,age:a,x,y,hun:100,thi:100,ene:80,task:"idle",tx:x,ty:y,w:0,job:"",pt:0,preg:0,kids:0,mom,dad,dr:0,dv:[1,0],b:null};S.p.push(p);return p}
+function init(){
+ S={t:0,p:[],trees:[],bush:[],houses:[],wells:[],farms:[],roads:[],flow:[],food:25,wood:20,money:0,rn:0,da:0,yr:0,era:0,id:1,occ:new Array(W*H).fill(0),log:[],hist:[[0,2]]};
+ for(let i=0;i<420;i++){const x=rnd(W)|0,y=rnd(H)|0;if(free(x,y)&&Math.hypot(x-CX,y-CY)>4){S.occ[y*W+x]=1;S.trees.push({x,y,g:1})}}
+ for(let i=0;i<70;i++){const c=i<12;const x=c?CX+(rnd(24)-12|0):rnd(W)|0,y=c?CY+(rnd(24)-12|0):rnd(H)|0;if(free(x,y)){S.occ[y*W+x]=1;S.bush.push({x,y,f:3})}}
+ mk("Joel","M",22,CX-1,CY+2);mk("Mira","F",21,CX+1,CY+2);
+ follow=sel=1;snaps={};log("🌍 Hitesh देवाने Joel आणि Mira ला जन्म दिला – प्रवास सुरू");snaps[0]=JSON.stringify(S)}
+const near=(a,x,y,f)=>{let b=null,d=1e9;for(const o of a){if(f&&!f(o))continue;const e=(o.x-x)**2+(o.y-y)**2;if(e<d){d=e;b=o}}return b};
+function spot(r0,r1){for(let k=0;k<60;k++){const a=rnd(6.283),r=r0+rnd(r1-r0),x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r);if(free(x,y))return{x,y}}return null}
+function roadAt(i){if(!i)return{x:CX,y:CY};const d=((i-1)>>2)+1,v=[[d,0],[-d,0],[0,d],[0,-d]][(i-1)&3];return{x:CX+v[0],y:CY+v[1]}}
+const go=(p,t,x,y,j)=>{p.task=t;p.tx=x;p.ty=y;p.w=0;if(j)p.job=j};
+const goT=(p,t,o,j)=>go(p,t,o.x+.5,o.y+.5,j);
+const done=p=>{p.task="idle";p.w=0};
+function think(p){
+ const n=S.p.length,e=era();
+ if(p.thi<75){let best=null,bd=1e9;for(const q of PD){const d=Math.hypot(p.x-q[0],p.y-q[1]),r=q[2]+1.6,l=Math.max(0,d-r),k=d||1;if(l<bd){bd=l;best=[q[0]+(p.x-q[0])/k*r,q[1]+(p.y-q[1])/k*r]}}for(const w of S.wells){const d=Math.hypot(p.x-w.x-.5,p.y-w.y-.5);if(d<bd){bd=d;best=[w.x+.5,w.y+.5]}}return go(p,"drink",best[0],best[1])}
+ if(p.hun<70){if(S.food>=1){const h=near(S.houses,p.x,p.y),d=h?Math.hypot(h.x+.5-p.x,h.y+.5-p.y):1e9,dc=Math.hypot(CX+.5-p.x,CY+.5-p.y);return h&&d<dc?goT(p,"eat",h):go(p,"eat",CX+.5,CY+.5)}const b=near(S.bush,p.x,p.y,b=>b.f>=1);if(b)return goT(p,"eat2",b)}
+ if(p.ene<25){const h=near(S.houses,p.x,p.y);return h?goT(p,"sleep",h):go(p,"sleep",p.x,p.y)}
+ if(p.age<18)return go(p,"play",CX+rnd(14)-7,CY+rnd(14)-7);
+ if(S.houses.length*4<n+2&&S.wood>=8){const s=spot(2,6+S.houses.length*.7);if(s){S.wood-=8;S.occ[s.y*W+s.x]=3;p.b={k:"h",...s};return goT(p,"build",s,"बांधकाम कामगार")}}
+ if(e>=1&&!S.temple&&!S.tb&&S.houses.length>=2&&S.wood>=15){const s=spot(2,6);if(s){S.wood-=15;S.tb=1;S.occ[s.y*W+s.x]=3;p.b={k:"T",...s};return goT(p,"build",s,"मंदिर कारागीर")}}
+ if(e>=1&&S.wells.length<Math.ceil(n/10)&&S.wood>=5){const s=spot(3,8+S.wells.length*1.5);if(s){S.wood-=5;S.occ[s.y*W+s.x]=3;p.b={k:"w",...s};return goT(p,"build",s,"विहीर खोदणारा")}}
+ if(e>=1&&S.farms.length<Math.ceil(n/3)&&S.wood>=4){const s=spot(4,10+S.farms.length*.6);if(s){S.wood-=4;S.occ[s.y*W+s.x]=3;p.b={k:"f",...s};return goT(p,"build",s,"शेतकरी")}}
+ if(e>=2&&S.rn<Math.min(160,n*2)&&S.wood>=1){let s;while(S.rn<200&&!(s=roadAt(S.rn++),ok(s.x,s.y)&&!S.occ[s.y*W+s.x]))s=null;if(s){S.wood--;S.occ[s.y*W+s.x]=3;p.b={k:"r",...s};return goT(p,"build",s,"रस्ते कामगार")}}
+ if(S.food<n*3+8){const b=near(S.bush,p.x,p.y,b=>b.f>=1);if(b)return goT(p,"forage",b,"अन्न संग्राहक")}
+ if(S.wood<14+n*.5){const t=near(S.trees,p.x,p.y,t=>t.g>=1);if(t)return goT(p,"chop",t,"लाकूडतोड्या")}
+ if(e>=2&&S.roads.length>8&&R()<.3&&S.p.filter(q=>q.dr).length<n/6)return go(p,"drive",CX+.5,CY+.5,"ड्रायव्हर");
+ if(S.temple&&R()<.3)return goT(p,"pray",S.temple);
+ if(R()<.55){const s=spot(3,Math.min(30,12+n*.15));if(s){S.occ[s.y*W+s.x]=3;p.b={k:R()<.5?"t":"fl",...s};return goT(p,"plant",s,"माळी")}}
+ go(p,"chat",CX+rnd(12)-6,CY+rnd(12)-6)}
+function act(p,dt){
+ p.w+=dt;const k=p.task;
+ if(k=="drink"){p.thi+=220*dt;if(p.thi>=95)done(p)}
+ else if(k=="eat"){if(p.w>.12){if(S.food>=1){S.food--;p.hun=Math.min(100,p.hun+60)}done(p)}}
+ else if(k=="eat2"){if(p.w>.12){const b=near(S.bush,p.x,p.y);if(b&&b.f>=1){b.f--;p.hun=Math.min(100,p.hun+40)}done(p)}}
+ else if(k=="sleep"){p.ene+=80*dt;if(p.ene>=95||p.hun<45||p.thi<58)done(p)}
+ else if(k=="forage"){if(p.w>.2){const b=near(S.bush,p.x,p.y);if(b&&b.f>=1){b.f--;S.food=Math.min(60+S.p.length*8,S.food+2.5)}done(p)}}
+ else if(k=="chop"){if(p.w>.3){const t=near(S.trees,p.x,p.y,t=>t.g>=1);if(t&&Math.hypot(t.x+.5-p.x,t.y+.5-p.y)<1.6){S.trees.splice(S.trees.indexOf(t),1);S.occ[t.y*W+t.x]=0;S.wood=Math.min(250,S.wood+3)}done(p)}}
+ else if(k=="build"||k=="plant"){const b=p.b;if(!b){done(p);return}
+  if(p.w>(b.k=="r"||k=="plant"?.2:b.k=="T"?2:.5)){const i=b.y*W+b.x;
+   if(b.k=="h"){S.houses.push({x:b.x,y:b.y});S.occ[i]=1;if(S.houses.length<10||S.houses.length%5==0)log("🏠 घर बांधले (एकूण "+S.houses.length+")")}
+   else if(b.k=="T"){S.temple={x:b.x,y:b.y};S.tb=0;S.occ[i]=1;log("🛕 Hitesh देवाचे मंदिर बांधले! सगळे आपल्या देवाची पूजा करतात")}else if(b.k=="w"){S.wells.push({x:b.x,y:b.y});S.occ[i]=1;log("💧 विहीर खोदली")}else if(b.k=="f"){S.farms.push({x:b.x,y:b.y});S.occ[i]=1;if(S.farms.length%3==1)log("🌾 नवीन शेत तयार")}
+   else if(b.k=="r"){S.roads.push({x:b.x,y:b.y});S.occ[i]=2}
+   else if(b.k=="t"){S.trees.push({x:b.x,y:b.y,g:0});S.occ[i]=1}
+   else{S.flow.push({x:b.x,y:b.y,c:rnd(3)|0});S.occ[i]=1}
+   p.b=null;done(p)}}
+ else if(k=="pray"){if(p.w>.4){S.faith=(S.faith||0)+1;done(p)}}
+ else if(k=="drive"){if(!p.dr){p.dr=1;p.dv=[1,0]}
+  const tx=Math.floor(p.x),ty=Math.floor(p.y);let o=[[1,0],[-1,0],[0,1],[0,-1]].filter(v=>occAt(tx+v[0],ty+v[1])==2);
+  if(!o.length){p.dr=0;return done(p)}
+  const st=o.find(v=>v[0]==p.dv[0]&&v[1]==p.dv[1]);let v;
+  if(st&&R()>.15)v=st;else{const nb=o.filter(v=>!(v[0]==-p.dv[0]&&v[1]==-p.dv[1]));v=(nb.length?nb:o)[rnd((nb.length?nb:o).length)|0]}
+  p.dv=v;p.tx=tx+v[0]+.5;p.ty=ty+v[1]+.5}
+ else if(p.w>.3)done(p)}
+function die(p,why){p.dead=1;S.p=S.p.filter(q=>q!=p);const q=byId(p.pt);if(q)q.pt=0;if(p.b){S.occ[p.b.y*W+p.b.x]=0;if(p.b.k=="T")S.tb=0}
+ if(p.age>=1||p.id<3)log("⚰️ "+p.n+" ("+(p.age|0)+" वर्षे) – "+why);if(sel==p.id)sel=follow=null}
+const rel=(a,b)=>(a.mom&&a.mom==b.mom)||(a.dad&&a.dad==b.dad)||a.id==b.mom||a.id==b.dad||b.id==a.mom||b.id==a.dad;
+function daily(){
+ const n=S.p.length;
+ S.bush.forEach(b=>b.f=Math.min(3,b.f+.3));S.trees.forEach(t=>{if(t.g<1)t.g=Math.min(1,t.g+.05)});
+ S.food=Math.min(60+n*8,S.food+S.farms.length*1.5);
+ const sg=S.p.filter(p=>p.age>=18&&p.age<50&&!p.pt),M=sg.filter(p=>p.g=="M"),F=sg.filter(p=>p.g=="F");
+ for(const a of M){const b=F.find(f=>!f.pt&&!rel(a,f));if(b&&!a.pt&&R()<.2){a.pt=b.id;b.pt=a.id;log("💞 "+a.n+" आणि "+b.n+" एकत्र आले")}}
+ for(const f of S.p.slice()){
+  if(f.g=="F"&&f.pt&&!f.preg&&f.age<40&&f.kids<5&&S.houses.length*4>=n+1&&S.food>=n*1.5&&R()<.02)f.preg=S.t;
+  if(f.preg&&S.t-f.preg>=27){f.preg=0;f.kids++;const m=R()<.5?"M":"F",c=mk(nm(m),m,0,f.x,f.y,f.id,f.pt),dd=byId(f.pt);if(dd)dd.kids++;if(S.p.length<30||S.p.length%5==0)log("👶 "+c.n+" जन्मला/जन्मली (आई "+f.n+")")}}
+ if(S.t%(YR*4)<1&&n<400&&n>0){const ok2=M.some(a=>F.some(b=>!rel(a,b)));
+  if(!ok2&&(M.length||F.length)){const g=M.length>=F.length?"F":"M",c=mk(nm(g),g,20,0,CY);log("🚶 प्रवासी "+c.n+" वस्तीत आला")}}}
+function step(dt){
+ S.t+=dt;S.da+=dt;while(S.da>=1){S.da--;daily()}
+ for(const p of S.p.slice()){if(p.dead)continue;
+  p.age+=dt/YR;p.hun=Math.max(0,p.hun-33.3*dt);p.thi=Math.max(0,p.thi-50*dt);if(p.task!="sleep")p.ene=Math.max(0,p.ene-14*dt);
+  if(p.hun<=0||p.thi<=0){p.hp=(p.hp==null?100:p.hp)-dt*4;if(p.hp<=0){die(p,p.thi<=0?"२ दिवस पाण्याविना":"३ दिवस अन्नाविना");continue}}else if(p.hp!=null&&p.hp<100)p.hp=Math.min(100,p.hp+dt*4);
+  if(p.task!="idle"&&!["drink","eat","eat2","sleep"].includes(p.task)&&(p.thi<65||(p.hun<60&&S.food>=1))){if(p.b){S.occ[p.b.y*W+p.b.x]=0;S.wood+={h:8,f:4,w:5,r:1,T:15}[p.b.k]||0;if(p.b.k=="T")S.tb=0;p.b=null}done(p)}
+  if(p.age>62&&R()<(p.age-62)*.0008*dt){die(p,"वृद्धापकाळ");continue}
+  if(p.task=="idle")think(p);
+  const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
+  if(p.dr){p.w+=dt;S.money+=3*dt;if(p.w>.6||p.thi<55||p.hun<50){p.dr=0;done(p);continue}}
+  if(d>.12){const s=Math.min(d,(p.dr?120:SPD)*dt),nx=p.x+dx/d*s,ny=p.y+dy/d*s;
+   if(ok(Math.floor(nx),Math.floor(ny))){p.x=nx;p.y=ny}else{p.dr=0;done(p)}}
+  else act(p,dt)}
+ const y=yr();if(y>S.yr){S.yr=y;S.hist.push([y,S.p.length]);if(S.hist.length>300)S.hist.shift();for(const k in snaps)if(+k>y)delete snaps[k];snaps[y]=JSON.stringify(S);const ks=Object.keys(snaps).map(Number);if(ks.length>600)delete snaps[Math.min(...ks)]}
+ const e=era();if(e!=S.era){S.era=e;log("🏙️ वस्ती आता: "+ERN[e])}
+ if(!S.p.length&&speed){speed=0;log("💔 सर्वजण संपले. 🔄 नवीन सुरू करा.");ctlr()}}
+let ff=null;
+function jumpTo(y){y=Math.max(0,Math.floor(+y||0));
+ if(snaps[y]!=null){S=JSON.parse(snaps[y]);speed=0;ff=null;follow=sel=S.p[0]?S.p[0].id:null;S.log.unshift([y,"⏳ टाइम मशीन: वर्ष "+y+" ला आलो"]);ctlr();lastH="";return}
+ if(y>yr()){ff=y;speed=0;ctlr();return}
+ const ks=Object.keys(snaps).map(Number).filter(k=>k>=y).sort((a,b)=>a-b);if(ks.length)jumpTo(ks[0])}
+const rewind=()=>jumpTo(yr()-5);
+/* ---- UI ---- */
+function ctlr(){$("ctl").innerHTML=[[0,"⏸"],[1,"1×"],[10,"10×"],[60,"60×"],[240,"240×"],[1000,"1000×"]].map(a=>`<button class="${speed==a[0]?"on":""}" onclick="speed=${a[0]};ctlr()">${a[1]}</button>`).join("")+
+ `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="init();ctlr()">🔄 नवीन</button>`}
+function fl(id){const p=byId(id)||S.p[0];if(p){sel=follow=p.id;rt()}}
+const bar=(l,v,c)=>`<div class="r"><span>${l}</span><i><b style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></b></i></div>`;
+function bless(){S.food=Math.min(60+S.p.length*8,S.food+30);S.wood=Math.min(250,S.wood+30);S.p.forEach(p=>{p.hun=Math.min(100,p.hun+30);p.thi=Math.min(100,p.thi+30)});log("✨ Hitesh देवाचा आशीर्वाद – अन्न, लाकूड, पाणी मिळाले")}
+function tm(){const mx=Math.max(...Object.keys(snaps).map(Number),0),st='style="padding:8px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--fg);width:110px"';
+ return`<h3>⏳ टाइम मशीन</h3><p id="tmy">वर्ष ${yr()}</p><input type="range" id="tmr" min="0" max="${mx}" value="${Math.min(yr(),mx)}" style="width:100%" oninput="$('tmy').textContent='वर्ष '+this.value"><p style="margin:6px 0"><button onclick="jumpTo(+$('tmr').value)">▶ या वर्षावर जा</button> <button onclick="jumpTo(yr()-10)">−10</button> <button onclick="jumpTo(yr()+10)">+10</button> <button onclick="ff=null">⏹</button></p><p style="margin:6px 0"><input id="tmn" type="number" placeholder="कोणतेही वर्ष" ${st}> <button onclick="jumpTo($('tmn').value)">जा</button></p><p class="th" id="tms"></p><p class="th">मागचे वर्ष = लगेच. पुढचे (न पाहिलेले) वर्ष = वेगाने सिम्युलेशन चालते.</p>`}
+function proj(y){const h=S.hist,n=S.p.length,k=Math.min(8,h.length-1);let r=.02;if(k>=1)r=Math.pow(n/Math.max(1,h[h.length-1-k][1]),1/k)-1;r=Math.max(-.08,Math.min(.06,r));return{r,v:Math.min(800,Math.round(n*Math.pow(1+r,y)))}}
+function html(){
+ if(tab==0){const p=byId(sel);if(!p)return"<p>नकाशावर कोणाला तरी टॅप करा किंवा 🎥 Joel/Mira दाबा.</p>";const pt=byId(p.pt);
+  return`<h3>${p.g=="M"?"👦":"👧"} ${p.n}</h3><p>वय ${p.age|0} • ${p.age<18?"मूल":p.age>65?"निवृत्त":p.job||"नागरिक"}${pt?" • जोडीदार "+pt.n:""} • मुले ${p.kids}${p.preg?" • 🤰":""}</p><p class="th">💭 ${TT[p.task]||""}</p>`+bar("भूक",p.hun,"#f59e0b")+bar("तहान",p.thi,"#38bdf8")+bar("ऊर्जा",p.ene,"#84cc16")+bar("आरोग्य",p.hp==null?100:p.hp,"#ef4444")}
+ if(tab==1)return S.log.map(l=>`<div class="lg"><small>वर्ष ${l[0]}</small> ${l[1]}</div>`).join("");
+ const h=S.hist,mx=Math.max(10,...h.map(a=>a[1]),proj(10).v),ty=h[h.length-1][0],X=a=>a/Math.max(ty+10,20)*300,Y=v=>95-v/mx*90;
+ const pl=h.map(a=>X(a[0])+","+Y(a[1])).join(" "),p10=proj(10),p50=proj(50);
+ return`<svg viewBox="0 0 300 100" width="100%" height="90"><polyline points="${pl}" fill="none" stroke="#2563eb" stroke-width="2"/><line x1="${X(ty)}" y1="${Y(S.p.length)}" x2="${X(ty+10)}" y2="${Y(p10.v)}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4"/></svg>
+ <p>📈 सध्या ${S.p.length} लोक • वाढ दर ${(p10.r*100).toFixed(1)}%/वर्ष</p><p>🔮 १० वर्षांत ≈ <b>${p10.v}</b> • ५० वर्षांत ≈ <b>${p50.v}</b> (अंदाज)</p><p class="th">घरांची क्षमता ${S.houses.length*4} • अन्न ${S.food|0} • शेते ${S.farms.length} • रस्ते ${S.roads.length}</p>`}
+let lastH="";function rt(){const t=[...$("tabs").children];t.forEach((b,i)=>b.classList.toggle("on",i==tab));lastH="";upd()}
+function upd(){const n=S.p.length;$("hud").textContent=`${ff!=null?"⏩→"+ff+" ":""}वर्ष ${yr()} (दिवस ${(S.t%YR|0)+1}) · 👥${n} · ${ERN[era()]} · 🍓${S.food|0} 🪵${S.wood|0} 🏠${S.houses.length} 💰${S.money|0}${S.temple?" 🛕"+(S.faith|0)+"🙏":""}`;if(tab==3){if(lastH!="T3"){lastH="T3";$("tb").innerHTML=tm()}const e=$("tms");if(e)e.textContent="सध्या वर्ष "+yr()+" • इतिहास: वर्ष 0 ते "+Math.max(...Object.keys(snaps).map(Number),0);return}
+ const h=html();if(h!=lastH){lastH=h;$("tb").innerHTML=h}}
+/* ---- 3D ---- */
+const TS=4,PH=1.8,K=60,MAXI=1600;
+const cv=$("cv"),stage=$("stage");
+const rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});rd.outputEncoding=THREE.sRGBEncoding;rd.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(55,1,.5,700);
+const hemi=new THREE.HemisphereLight(0xffffff,0x4a6a40,.9),sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(80,120,50);sc.add(hemi,sun);
+const SKY=new THREE.Color(0x9fd3f5),NIGHT=new THREE.Color(0x0a1230);sc.background=new THREE.Color(0x9fd3f5);sc.fog=new THREE.Fog(0x9fd3f5,130,330);
+const mesh=(geo,c,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m};
+{const a=mesh(new THREE.PlaneGeometry(W*TS,H*TS),0x5a9a45,W*TS/2,0,H*TS/2);a.rotation.x=-Math.PI/2;sc.add(a);
+ const b=mesh(new THREE.PlaneGeometry(2000,2000),0x2f4f2a,W*TS/2,-.1,H*TS/2);b.rotation.x=-Math.PI/2;sc.add(b);
+ for(const q of PD)sc.add(mesh(new THREE.CylinderGeometry(q[2]*TS,q[2]*TS,.3,40),0x3b82c4,(q[0]+.5)*TS,.1,(q[1]+.5)*TS))}
+const dm=new THREE.Object3D(),cc=new THREE.Color();
+const inst=(geo,c)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:c}),MAXI);m.count=0;m.frustumCulled=false;sc.add(m);return m};
+const iTr=inst(new THREE.CylinderGeometry(.25,.35,2,6).translate(0,1,0),0x6b4423),iFo=inst(new THREE.IcosahedronGeometry(1.5,0).translate(0,3.2,0),0x2f7d32),
+iBu=inst(new THREE.SphereGeometry(.8,8,6).translate(0,.6,0),0xffffff),iFl=inst(new THREE.SphereGeometry(.35,6,5).translate(0,.4,0),0xffffff),
+iFa=inst(new THREE.BoxGeometry(TS*.95,.15,TS*.95).translate(0,.08,0),0x8a6a3a),iCr=inst(new THREE.BoxGeometry(TS*.8,.4,.5).translate(0,.3,0),0x4caf50),iWe=inst(new THREE.CylinderGeometry(.9,1,.9,10).translate(0,.45,0),0x7a8794),iRo=inst(new THREE.BoxGeometry(TS,.1,TS).translate(0,.05,0),0x555b64);
+function fill(m,arr,fn,col){const n=Math.min(MAXI,arr.length);for(let i=0;i<n;i++){fn(arr[i],i);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);if(col)m.setColorAt(i,cc.set(col(arr[i])))}m.count=n;m.instanceMatrix.needsUpdate=true;if(col&&m.instanceColor)m.instanceColor.needsUpdate=true}
+const pl=(o,s=1,y=0)=>{dm.position.set((o.x+.5)*TS,y,(o.y+.5)*TS);dm.scale.set(s,s,s);dm.rotation.set(0,0,0)};
+function rebuildStatic(){
+ fill(iTr,S.trees,t=>pl(t,.25+.75*t.g));fill(iFo,S.trees,t=>pl(t,.25+.75*t.g));
+ fill(iBu,S.bush,b=>pl(b),b=>b.f>=1?0xd9304f:0x3f8f3f);
+ fill(iFl,S.flow,f=>pl(f),f=>[0xff7eb6,0xffd23f,0xe84393][f.c]);
+ fill(iFa,S.farms,f=>pl(f));
+ const cr=[];S.farms.forEach(f=>{cr.push({x:f.x,y:f.y,d:-.2},{x:f.x,y:f.y,d:.2})});
+ fill(iCr,cr,c=>{pl(c);dm.position.z+=c.d*TS});
+ fill(iWe,S.wells,w=>pl(w));fill(iRo,S.roads,r=>pl(r))}
+/* houses */
+const HG=new THREE.Group();sc.add(HG);let hk="";const TPL={},CHM={M:[],F:[]};
+const LET="abcdefgh",LD=[...LET].map(c=>"low-detail-building-"+c),BD=[...LET].map(c=>"building-"+c),SK=[..."abcde"].map(c=>"building-skyscraper-"+c);
+const pickB=(e,i)=>e==1?LD[i%8]:e==2?BD[i%8]:(i%3==0?SK[i%5]:BD[i%8]);
+function rebuildHouses(){const e=era(),k=e+"_"+S.houses.length+"_"+Object.keys(TPL).length;if(k==hk)return;hk=k;
+ while(HG.children.length)HG.remove(HG.children[0]);
+ S.houses.forEach((h,i)=>{const t=TPL[pickB(e,i)];let o;
+  if(e==0||!t){o=new THREE.Group();o.add(mesh(new THREE.ConeGeometry(1.8,2.6,6),0x9a6b3c,0,1.3,0))}
+  else{o=t.clone();o.rotation.y=(i%4)*Math.PI/2;if(e==1)o.scale.setScalar(.8)}
+  o.position.set((h.x+.5)*TS,0,(h.y+.5)*TS);HG.add(o)})}
+const TG=new THREE.Group();sc.add(TG);let tk=null;
+function rebuildTemple(){const k=S.temple?S.temple.x+","+S.temple.y:"";if(k==tk)return;tk=k;while(TG.children.length)TG.remove(TG.children[0]);if(!S.temple)return;
+ const B=(w,h,d,c,y)=>mesh(new THREE.BoxGeometry(w,h,d),c,0,y,0);
+ TG.add(B(6,.4,6,0xd9d2c0,.2),B(5,.4,5,0xe8e0d0,.6),B(3.6,3.2,3.6,0xf6ecd6,2.4));
+ const r1=mesh(new THREE.ConeGeometry(3,2.6,4),0xd97706,0,5.3,0);r1.rotation.y=Math.PI/4;TG.add(r1);
+ TG.add(mesh(new THREE.ConeGeometry(.6,2.2,8),0xfbbf24,0,7.7,0),mesh(new THREE.SphereGeometry(.3,8,6),0xfbbf24,0,8.9,0),B(1,1.8,.2,0x5b3a1a,1.5).translateZ(1.85));
+ for(const[x,z]of[[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]])TG.add(mesh(new THREE.CylinderGeometry(.25,.25,3.2,8),0xfff4d6,x,2.4,z));
+ TG.position.set((S.temple.x+.5)*TS,0,(S.temple.y+.5)*TS)}
+/* people */
+const PO={},FR={},DY=[];
+const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.15,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xfde047}));ring.position.y=.12;sc.add(ring);
+function mkPO(p){const g=new THREE.Group(),cap=new THREE.Group();
+ cap.add(mesh(new THREE.CylinderGeometry(.35,.4,1.1,8),p.g=="M"?0x2563eb:0xec4899,0,.55,0),mesh(new THREE.SphereGeometry(.3,8,6),0xf1c8a0,0,1.35,0));
+ g.add(cap);g.position.set(p.x*TS,0,p.y*TS);sc.add(g);return PO[p.id]={g,cap,m:null,car:null,mv:-1}}
+function mkCar(g){const c=new THREE.Group();c.add(mesh(new THREE.BoxGeometry(1.6,.7,3.2),0xd62828,0,.6,0),mesh(new THREE.BoxGeometry(1.4,.5,1.6),0x1d3557,0,1.15,-.2));g.add(c);return c}
+const ANM={forage:"pick-up",plant:"pick-up",drink:"pick-up",chop:"interact-right",build:"interact-right",eat:"emote-yes",eat2:"emote-yes",play:"jump",pray:"sit"};
+function anim(e,n){if(e.cur==n)return;let a=e.acts[n];if(!a){const c=THREE.AnimationClip.findByName(e.v.an,n)||THREE.AnimationClip.findByName(e.v.an,"idle");if(!c)return;a=e.acts[n]=e.mx.clipAction(c);if(n=="die"){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}}
+ const o=e.acts[e.cur];a.reset().fadeIn(.2).play();if(o&&o!==a)o.fadeOut(.2);e.cur=n}
+function relM(m){if(m.root.parent)m.root.parent.remove(m.root);m.mx.stopAllAction();m.cur=null;FR[m.key].push(m)}
+function takeM(p){const L=CHM[p.g];if(!L.length)return null;const vi=p.id%L.length,key=p.g+vi;let e=(FR[key]||(FR[key]=[])).pop();if(e)return e;
+ const v=L[vi],root=THREE.SkeletonUtils.clone(v.sc);e={root,mx:new THREE.AnimationMixer(root),v,key,acts:{},cur:null};anim(e,"idle");return e}
+function assign(){S.p.map(p=>[Math.hypot(p.x*TS-tg.x,p.y*TS-tg.z),p]).sort((a,b)=>a[0]-b[0]).forEach(([d,p],i)=>{
+ const o=PO[p.id];if(!o)return;const want=i<K&&d<160&&CHM[p.g].length;
+ if(want&&!o.m){const e=takeM(p);if(e){o.m=e;o.g.add(e.root);o.cap.visible=false}}
+ else if(!want&&o.m){relM(o.m);o.m=null;o.cap.visible=true}})}
+function upPeople(dt){
+ const ids=new Set();
+ for(const p of S.p){ids.add(p.id);const o=PO[p.id]||mkPO(p),g=o.g,x=p.x*TS,z=p.y*TS,dx=x-g.position.x,dz=z-g.position.z,dd=Math.hypot(dx,dz);
+  if(dd>.02){let d=Math.atan2(dx,dz)-g.rotation.y;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;g.rotation.y+=d*.25}
+  g.position.set(x,0,z);g.scale.setScalar(p.age<18?.5+p.age/36:1);
+  const mv=dd/dt>.5,sl=p.task=="sleep",h=sl&&near(S.houses,p.x,p.y),ih=h&&Math.hypot(h.x+.5-p.x,h.y+.5-p.y)<1.2,body=o.m?o.m.root:o.cap;
+  g.visible=!ih;body.rotation.x=sl?-1.5:0;body.position.y=sl?.3:(p.dr?.35:0);
+  if(p.dr&&!o.car)o.car=mkCar(g);if(o.car)o.car.visible=!!p.dr;body.visible=!p.dr||!!o.m;
+  if(o.m){const t=p.dr?"drive":mv?"walk":(ANM[p.task]||"idle");anim(o.m,t);o.m.mx.update(dt*(t=="walk"?1.8:1))}}
+ for(const k in PO)if(!ids.has(+k)){const o=PO[k];delete PO[k];if(o.m){anim(o.m,"die");DY.push({o,t:3})}else sc.remove(o.g)}
+ for(let i=DY.length-1;i>=0;i--){const d=DY[i];d.o.m.mx.update(dt);d.t-=dt;if(d.t<=0){sc.remove(d.o.g);relM(d.o.m);DY.splice(i,1)}}
+ const s=byId(sel);ring.visible=!!s;if(s)ring.position.set(s.x*TS,.12,s.y*TS)}
+const LB=[0,1,2,3].map(()=>{const d=document.createElement("div");d.className="lb";stage.appendChild(d);return d}),pv=new THREE.Vector3();
+function labels(){const ids=[...new Set([1,2,sel])].filter(Boolean),w=stage.clientWidth,h=stage.clientHeight;
+ LB.forEach((d,i)=>{if(i==3){if(!S.temple){d.style.display="none";return}pv.set((S.temple.x+.5)*TS,10,(S.temple.y+.5)*TS).project(cm);if(pv.z>1){d.style.display="none";return}d.style.display="block";d.textContent="🛕 Hitesh देवाचे मंदिर";d.style.left=(pv.x+1)/2*w+"px";d.style.top=(1-pv.y)/2*h+"px";return}const p=byId(ids[i]);if(!p){d.style.display="none";return}pv.set(p.x*TS,PH*1.3,p.y*TS).project(cm);
+  if(pv.z>1){d.style.display="none";return}d.style.display="block";d.textContent=p.n;d.style.left=(pv.x+1)/2*w+"px";d.style.top=(1-pv.y)/2*h+"px"})}
+/* camera */
+let yaw=.8,pit=.65;const tg=new THREE.Vector3(CX*TS,0,CY*TS);
+function camUp(){const f=follow&&byId(follow);if(f){tg.x+=(f.x*TS-tg.x)*.12;tg.z+=(f.y*TS-tg.z)*.12}else follow=null;
+ const d=60/cam.z;cm.position.set(tg.x+Math.sin(yaw)*Math.cos(pit)*d,Math.sin(pit)*d+1,tg.z+Math.cos(yaw)*Math.cos(pit)*d);cm.lookAt(tg.x,1.5,tg.z)}
+function daylight(){const a=speed<=10?Math.max(0,Math.cos((S.t%1)*6.283)):0,c=SKY.clone().lerp(NIGHT,a*.85);sc.background.copy(c);sc.fog.color.copy(c);hemi.intensity=.9-a*.6;sun.intensity=.8-a*.65}
+function rs(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix()}
+new ResizeObserver(rs).observe(stage);
+/* input */
+const ptr=new Map();let pd=0,moved=0,pm=null;
+const mid=()=>{const a=[...ptr.values()];return[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2]},dist2=()=>{const a=[...ptr.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(ptr.size==2){pd=dist2();pm=mid()}};
+cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(ptr.size==2){const d=dist2();if(pd)cam.z=Math.max(.6,Math.min(6,cam.z*d/pd));pd=d;const m=mid();if(pm&&!follow){const k=60/cam.z*.0016,mx=m[0]-pm[0],my=m[1]-pm[1];tg.x+=-Math.cos(yaw)*mx*k-Math.sin(yaw)*my*k;tg.z+=Math.sin(yaw)*mx*k-Math.cos(yaw)*my*k}pm=m}
+ else{yaw-=dx*.007;pit=Math.max(.12,Math.min(1.45,pit+dy*.006))}};
+cv.onpointerup=e=>{if(ptr.size==1&&moved<8){const r=cv.getBoundingClientRect();let b=null,bd=50;for(const p of S.p){pv.set(p.x*TS,PH*.6,p.y*TS).project(cm);const d=Math.hypot((pv.x+1)/2*r.width+r.left-e.clientX,(1-pv.y)/2*r.height+r.top-e.clientY);if(pv.z<1&&d<bd){bd=d;b=p}}if(b){sel=follow=b.id;rt()}}ptr.delete(e.pointerId)};
+cv.onpointercancel=e=>ptr.delete(e.pointerId);
+cv.onwheel=e=>{e.preventDefault();cam.z=Math.max(.6,Math.min(6,cam.z*(e.deltaY<0?1.1:.9)))};
+/* assets */
+const b2a=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+function fitB(s,H){const b=new THREE.Box3().setFromObject(s),z=b.getSize(new THREE.Vector3()),w=new THREE.Group(),g=new THREE.Group();
+ s.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);w.add(s);w.scale.setScalar(H?H/z.y:3.4/Math.max(z.x,z.z));g.add(w);return g}
+async function loadAll(){
+ const P=buf=>new Promise(r=>{try{new THREE.GLTFLoader().parse(buf,"",g=>r(g),()=>r(null))}catch(e){r(null)}});
+ for(const n in ASSETS.ch){const g=await P(b2a(ASSETS.ch[n]));if(g)CHM[n.includes("female")?"F":"M"].push({sc:fitB(g.scene,PH),an:g.animations})}
+ for(const n in ASSETS.glb){const g=await P(b2a(ASSETS.glb[n]));if(g)TPL[n]=fitB(g.scene)}
+ $("ld").remove()}
+let last=performance.now(),ac=1;
+function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<30)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=0;ctlr()}}let sd=ff!=null?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
+ ac+=dr;if(ac>.6){ac=0;rebuildStatic();rebuildHouses();rebuildTemple();assign()}
+ upPeople(dr||.016);camUp();daylight();labels();rd.render(sc,cm);requestAnimationFrame(loop)}
+init();ctlr();rt();rs();setInterval(upd,300);loadAll();requestAnimationFrame(loop);
+</script></body></html>
