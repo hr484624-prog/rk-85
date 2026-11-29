@@ -138,20 +138,20 @@ function step(dt){
  const y=yr();if(y>S.yr){S.yr=y;S.hist.push([y,S.p.length]);if(S.hist.length>300)S.hist.shift();for(const k in snaps)if(+k>y)delete snaps[k];snaps[y]=JSON.stringify(S);const ks=Object.keys(snaps).map(Number);if(ks.length>600)delete snaps[Math.min(...ks)]}
  const e=era();if(e!=S.era){S.era=e;log("🏙️ वस्ती आता: "+ERN[e])}
  if(!S.p.length&&speed){speed=0;log("💔 सर्वजण संपले. 🔄 नवीन सुरू करा.");ctlr()}}
-let ff=null,cu=0,lastSim=Date.now();const CUMAX=YR*200;
+let ff=null,ffSp=0,cu=0,lastSim=Date.now();const CUMAX=YR*200;
 function jumpTo(y){y=Math.max(0,Math.floor(+y||0));
  if(snaps[y]!=null){S=JSON.parse(snaps[y]);speed=0;ff=null;follow=sel=S.p[0]?S.p[0].id:null;S.log.unshift([y,"⏳ टाइम मशीन: वर्ष "+y+" ला आलो"]);ctlr();lastH="";return}
- if(y>yr()){ff=y;speed=0;ctlr();return}
+ if(y>yr()){if(ff==null)ffSp=speed;ff=y;speed=0;ctlr();return}
  const ks=Object.keys(snaps).map(Number).filter(k=>k>=y).sort((a,b)=>a-b);if(ks.length)jumpTo(ks[0])}
 const rewind=()=>jumpTo(yr()-5);
 /* ---- UI ---- */
 function ctlr(){$("ctl").innerHTML=[[0,"⏸"],[1,"1×"],[10,"10×"],[60,"60×"],[240,"240×"],[1000,"1000×"]].map(a=>`<button class="${speed==a[0]?"on":""}" onclick="speed=${a[0]};ctlr()">${a[1]}</button>`).join("")+
- `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button><button onclick="plOn?exitPL():enterPL()">${plOn?"⬆ परत":"🧍 मी उतरतो"}</button><button onclick="fp!=null?exitFP():enterFP()">${fp!=null?"⬇ बाहेर":"👁 आत शिरा"}</button><button onclick="toggleFS()">${fsOn()?"🗗 बाहेर":"⛶ फुल स्क्रीन"}</button>`}
+ `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button><button onclick="plOn?exitPL():enterPL()">${plOn?"⬆ परत स्वर्गात":"🙏 Hitesh देव उतरतात"}</button><button onclick="fp!=null?exitFP():enterFP()">${fp!=null?"⬇ बाहेर":"👁 आत शिरा"}</button><button onclick="toggleFS()">${fsOn()?"🗗 बाहेर":"⛶ फुल स्क्रीन"}</button>`}
 function fl(id){const p=byId(id)||S.p[0];if(p){sel=follow=p.id;rt()}}
 const bar=(l,v,c)=>`<div class="r"><span>${l}</span><i><b style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></b></i></div>`;
 function bless(){S.food=Math.min(60+S.p.length*8,S.food+30);S.wood=Math.min(250,S.wood+30);S.p.forEach(p=>{p.hun=Math.min(100,p.hun+30);p.thi=Math.min(100,p.thi+30)});log("✨ Hitesh देवाचा आशीर्वाद – अन्न, लाकूड, पाणी मिळाले")}
 function tm(){const mx=Math.max(...Object.keys(snaps).map(Number),0),st='style="padding:8px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--fg);width:110px"';
- return`<h3>⏳ टाइम मशीन</h3><p id="tmy">वर्ष ${yr()}</p><input type="range" id="tmr" min="0" max="${mx}" value="${Math.min(yr(),mx)}" style="width:100%" oninput="$('tmy').textContent='वर्ष '+this.value"><p style="margin:6px 0"><button onclick="jumpTo(+$('tmr').value)">▶ या वर्षावर जा</button> <button onclick="jumpTo(yr()-10)">−10</button> <button onclick="jumpTo(yr()+10)">+10</button> <button onclick="ff=null">⏹</button></p><p style="margin:6px 0"><input id="tmn" type="number" placeholder="कोणतेही वर्ष" ${st}> <button onclick="jumpTo($('tmn').value)">जा</button></p><p class="th" id="tms"></p><p class="th">मागचे वर्ष = लगेच. पुढचे (न पाहिलेले) वर्ष = वेगाने सिम्युलेशन चालते.</p>`}
+ return`<h3>⏳ टाइम मशीन</h3><p id="tmy">वर्ष ${yr()}</p><input type="range" id="tmr" min="0" max="${mx}" value="${Math.min(yr(),mx)}" style="width:100%" oninput="$('tmy').textContent='वर्ष '+this.value" onchange="jumpTo(+this.value)"><p style="margin:6px 0"><button onclick="jumpTo(+$('tmr').value)">▶ या वर्षावर जा</button> <button onclick="jumpTo(yr()-10)">−10</button> <button onclick="jumpTo(yr()+10)">+10</button> <button onclick="if(ff!=null){ff=null;speed=ffSp;ctlr()}">⏹</button></p><p style="margin:6px 0"><input id="tmn" type="number" onkeydown="if(event.key=='Enter')jumpTo(this.value)" placeholder="कोणतेही वर्ष" ${st}> <button onclick="jumpTo($('tmn').value)">जा</button></p><p class="th" id="tms"></p><p class="th">स्लायडर सोडला की थेट त्या वर्षावर जाते. मागचे वर्ष लगेच; पुढचे न पाहिलेले वर्ष पूर्ण वेगाने (प्रगती वरच्या HUD मध्ये).</p>`}
 function proj(y){const h=S.hist,n=S.p.length,k=Math.min(8,h.length-1);let r=.02;if(k>=1)r=Math.pow(n/Math.max(1,h[h.length-1-k][1]),1/k)-1;r=Math.max(-.08,Math.min(.06,r));return{r,v:Math.min(800,Math.round(n*Math.pow(1+r,y)))}}
 function html(){
  if(tab==0){const p=byId(sel);if(!p)return"<p>नकाशावर कोणाला तरी टॅप करा किंवा 🎥 Joel/Mira दाबा.</p>";const pt=byId(p.pt);
@@ -268,7 +268,7 @@ async function loadAll(){
  for(const n in ASSETS.glb){const g=await P(b2a(ASSETS.glb[n]));if(g)TPL[n]=fitB(g.scene)}
  $("ld").remove()}
 let last=performance.now(),ac=1;
-function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;lastSim=Date.now();if(cu>0){const t0=performance.now();while(cu>0&&S.p.length&&performance.now()-t0<30){step(.1);cu-=.1}if(cu<=0||!S.p.length)cu=0}if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<30)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=0;ctlr()}}let sd=ff!=null||cu>0?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
+function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;lastSim=Date.now();if(cu>0){const t0=performance.now();while(cu>0&&S.p.length&&performance.now()-t0<30){step(.1);cu-=.1}if(cu<=0||!S.p.length)cu=0}if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<400)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=S.p.length?ffSp:0;ctlr()}}let sd=ff!=null||cu>0?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
  ac+=dr;if(ac>.6){ac=0;rebuildStatic();rebuildHouses();rebuildTemple();assign()}
  upPeople(dr||.016);plUp(dr||.016);camUp();daylight();labels();rd.render(sc,cm);requestAnimationFrame(loop)}
 /* ---- Full screen ---- */
@@ -304,6 +304,7 @@ function mkAv(){if(!me){let sx=CX+.5,sy=CY+3.5;for(let r=0;r<12&&blocked(sx,sy);
  if(av)return;const g=new THREE.Group(),cap=new THREE.Group();
  cap.add(mesh(new THREE.CylinderGeometry(.35,.4,1.1,8),0xf59e0b,0,.55,0),mesh(new THREE.SphereGeometry(.3,8,6),0xf1c8a0,0,1.35,0));g.add(cap);
  const mk=mesh(new THREE.ConeGeometry(.35,.8,4).rotateX(Math.PI),0xfde047,0,PH+1.1,0);g.add(mk);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.07,8,24).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xfde047}));halo.position.y=PH+.55;g.add(halo);
  const rg=new THREE.Mesh(new THREE.RingGeometry(.8,1.05,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf59e0b}));rg.position.y=.14;g.add(rg);
  g.position.set(me.x*TS,0,me.y*TS);sc.add(g);av={g,cap,m:null,mk}}
 function plUp(dt){if(!av||!me)return;
@@ -314,13 +315,15 @@ function plUp(dt){if(!av||!me)return;
    const nx=me.x+dx*sp,ny=me.y+dz*sp;if(!blocked(nx,me.y))me.x=nx;if(!blocked(me.x,ny))me.y=ny;
    let d=Math.atan2(dx,dz)-me.r;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;me.r+=d*.25;mv=true}}
  av.g.position.set(me.x*TS,0,me.y*TS);av.g.rotation.y=me.r;av.mk.rotation.y+=dt*2;av.mk.position.y=PH+1.1+Math.sin(performance.now()/300)*.12;
- if(av.m){anim(av.m,mv?"walk":"idle");av.m.mx.update(dt*(mv?1.8:1))}}
+ if(av.m){anim(av.m,mv?"walk":"idle");av.m.mx.update(dt*(mv?1.8:1))}
+ pv.set(me.x*TS,PH*2.1,me.y*TS).project(cm);const L=avL;if(pv.z>1){L.style.display="none"}else{L.style.display="block";L.style.left=(pv.x+1)/2*stage.clientWidth+"px";L.style.top=(1-pv.y)/2*stage.clientHeight+"px"}}
+const avL=document.createElement("div");avL.className="lb";avL.style.display="none";avL.style.background="#b45309";avL.textContent="🙏 Hitesh देव";stage.appendChild(avL);
 function plCam(){if(!av||!me){exitPL();return camUp()}
  tg.x+=(me.x*TS-tg.x)*.2;tg.z+=(me.y*TS-tg.z)*.2;ring.visible=false;
  const d=Math.max(6,Math.min(40,32/cam.z));
  cm.position.set(tg.x+Math.sin(yaw)*Math.cos(pit)*d,Math.sin(pit)*d+1.5,tg.z+Math.cos(yaw)*Math.cos(pit)*d);cm.lookAt(tg.x,2,tg.z)}
 const plO=document.createElement("div");plO.id="plo";
-plO.innerHTML='<div id="joy"><i id="jk"></i></div><div id="pli"></div><div id="plb"><button onclick="speed=0">⏸</button><button onclick="speed=1">1×</button><button onclick="speed=10">10×</button><button onclick="speed=60">60×</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="exitPL()">⬆ परत</button></div>';
+plO.innerHTML='<div id="joy"><i id="jk"></i></div><div id="pli"></div><div id="plb"><button onclick="speed=0">⏸</button><button onclick="speed=1">1×</button><button onclick="speed=10">10×</button><button onclick="speed=60">60×</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="exitPL()">⬆ परत स्वर्गात</button></div>';
 stage.appendChild(plO);
 const J=$("joy"),JK=$("jk");let jid=null;
 const jset=e=>{const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy),R=r.width/2-10;if(m>R){dx*=R/m;dy*=R/m}JK.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/R;joy.y=-dy/R};
@@ -328,13 +331,13 @@ J.onpointerdown=e=>{jid=e.pointerId;J.setPointerCapture(jid);jset(e)};J.onpointe
 J.onpointerup=J.onpointercancel=e=>{if(e.pointerId==jid){jid=null;joy.x=joy.y=0;JK.style.transform=""}};
 addEventListener("keydown",e=>{if(!plOn)return;const k=e.key.toLowerCase();keys[k]=1;if(k.startsWith("arrow"))e.preventDefault()});
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
-async function enterPL(){if(fp!=null)exitFP();mkAv();plOn=true;plOld=cam.z;cam.z=2;follow=null;
+async function enterPL(){if(fp!=null)exitFP();if(!me)log("✨ Hitesh देव स्वतः पृथ्वीवर उतरले");mkAv();plOn=true;plOld=cam.z;cam.z=2;follow=null;
  document.body.classList.add("pl");plFS=fsOn()?0:1;if(plFS)toggleFS();
  try{await screen.orientation.lock("landscape")}catch(e){}
  ctlr();plInfo()}
 function exitPL(){if(!plOn)return;plOn=false;joy.x=joy.y=0;JK.style.transform="";document.body.classList.remove("pl");try{screen.orientation.unlock()}catch(e){}
  if(plFS&&fsOn())toggleFS();plFS=0;cam.z=plOld;follow=null;ctlr();rt()}
-function plInfo(){if(!plOn||!me)return;const n=near(S.p,me.x,me.y);let s="<b>🧍 तुम्ही</b> · वर्ष "+yr()+" · 👥"+S.p.length;
+function plInfo(){if(!plOn||!me)return;const n=near(S.p,me.x,me.y);let s="<b>🙏 Hitesh देव</b> · वर्ष "+yr()+" · 👥"+S.p.length;
  if(n&&Math.hypot(n.x-me.x,n.y-me.y)<8)s+="<br>👋 <b>"+n.n+"</b> ("+(n.age|0)+")"+(n.job?" · "+n.job:"")+"<br>"+(TT[n.task]||n.task);
  $("pli").innerHTML=s}
 setInterval(plInfo,300);
