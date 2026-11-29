@@ -14,6 +14,19 @@ button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 #tabs{display:flex;background:var(--pn);border-top:1px solid var(--ln)}
 #tabs button{flex:1;border:0;border-radius:0;background:none}
 #tabs button.on{background:none;color:#2563eb;border-bottom:2px solid #2563eb}
+body.fs #hud,body.fs #tabs,body.fs #tb{display:none}
+body.fp #ctl{display:none}
+#fpo{position:absolute;inset:0;pointer-events:none;display:none}body.fp #fpo{display:block}
+#fpi{position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;max-width:58%}
+#fpb{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;max-width:40%}
+#fpb button{background:rgba(0,0,0,.55);color:#fff;border:0;padding:7px 10px}
+body.pl #ctl{display:none}
+#plo{position:absolute;inset:0;pointer-events:none;display:none}body.pl #plo{display:block}
+#joy{position:absolute;left:calc(18px + env(safe-area-inset-left,0px));bottom:18px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:none}
+#jk{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.65)}
+#pli{position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;max-width:58%}
+#plb{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;max-width:40%}
+#plb button{background:rgba(0,0,0,.55);color:#fff;border:0;padding:7px 10px}
 #tb{height:30dvh;overflow:auto;padding:10px 12px;background:var(--pn);font-size:13px;line-height:1.5}
 h3{font-size:16px;margin-bottom:3px}.th{color:var(--mu);margin:5px 0 8px}
 .r{display:flex;align-items:center;gap:8px;margin:4px 0}.r span{width:48px}
@@ -133,7 +146,7 @@ function jumpTo(y){y=Math.max(0,Math.floor(+y||0));
 const rewind=()=>jumpTo(yr()-5);
 /* ---- UI ---- */
 function ctlr(){$("ctl").innerHTML=[[0,"⏸"],[1,"1×"],[10,"10×"],[60,"60×"],[240,"240×"],[1000,"1000×"]].map(a=>`<button class="${speed==a[0]?"on":""}" onclick="speed=${a[0]};ctlr()">${a[1]}</button>`).join("")+
- `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button>`}
+ `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button><button onclick="plOn?exitPL():enterPL()">${plOn?"⬆ परत":"🧍 मी उतरतो"}</button><button onclick="fp!=null?exitFP():enterFP()">${fp!=null?"⬇ बाहेर":"👁 आत शिरा"}</button><button onclick="toggleFS()">${fsOn()?"🗗 बाहेर":"⛶ फुल स्क्रीन"}</button>`}
 function fl(id){const p=byId(id)||S.p[0];if(p){sel=follow=p.id;rt()}}
 const bar=(l,v,c)=>`<div class="r"><span>${l}</span><i><b style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></b></i></div>`;
 function bless(){S.food=Math.min(60+S.p.length*8,S.food+30);S.wood=Math.min(250,S.wood+30);S.p.forEach(p=>{p.hun=Math.min(100,p.hun+30);p.thi=Math.min(100,p.thi+30)});log("✨ Hitesh देवाचा आशीर्वाद – अन्न, लाकूड, पाणी मिळाले")}
@@ -225,12 +238,12 @@ function upPeople(dt){
  for(let i=DY.length-1;i>=0;i--){const d=DY[i];d.o.m.mx.update(dt);d.t-=dt;if(d.t<=0){sc.remove(d.o.g);relM(d.o.m);DY.splice(i,1)}}
  const s=byId(sel);ring.visible=!!s;if(s)ring.position.set(s.x*TS,.12,s.y*TS)}
 const LB=[0,1,2,3].map(()=>{const d=document.createElement("div");d.className="lb";stage.appendChild(d);return d}),pv=new THREE.Vector3();
-function labels(){const ids=[...new Set([1,2,sel])].filter(Boolean),w=stage.clientWidth,h=stage.clientHeight;
+function labels(){const ids=[...new Set([1,2,sel])].filter(x=>x&&x!=fp),w=stage.clientWidth,h=stage.clientHeight;
  LB.forEach((d,i)=>{if(i==3){if(!S.temple){d.style.display="none";return}pv.set((S.temple.x+.5)*TS,10,(S.temple.y+.5)*TS).project(cm);if(pv.z>1){d.style.display="none";return}d.style.display="block";d.textContent="🛕 Hitesh देवाचे मंदिर";d.style.left=(pv.x+1)/2*w+"px";d.style.top=(1-pv.y)/2*h+"px";return}const p=byId(ids[i]);if(!p){d.style.display="none";return}pv.set(p.x*TS,PH*1.3,p.y*TS).project(cm);
   if(pv.z>1){d.style.display="none";return}d.style.display="block";d.textContent=p.n;d.style.left=(pv.x+1)/2*w+"px";d.style.top=(1-pv.y)/2*h+"px"})}
 /* camera */
 let yaw=.8,pit=.65;const tg=new THREE.Vector3(CX*TS,0,CY*TS);
-function camUp(){const f=follow&&byId(follow);if(f){tg.x+=(f.x*TS-tg.x)*.12;tg.z+=(f.y*TS-tg.z)*.12}else follow=null;
+function camUp(){if(fp!=null)return fpCam();if(plOn)return plCam();const f=follow&&byId(follow);if(f){tg.x+=(f.x*TS-tg.x)*.12;tg.z+=(f.y*TS-tg.z)*.12}else follow=null;
  const d=60/cam.z;cm.position.set(tg.x+Math.sin(yaw)*Math.cos(pit)*d,Math.sin(pit)*d+1,tg.z+Math.cos(yaw)*Math.cos(pit)*d);cm.lookAt(tg.x,1.5,tg.z)}
 function daylight(){const a=speed<=10?Math.max(0,Math.cos((S.t%1)*6.283)):0,c=SKY.clone().lerp(NIGHT,a*.85);sc.background.copy(c);sc.fog.color.copy(c);hemi.intensity=.9-a*.6;sun.intensity=.8-a*.65}
 function rs(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix()}
@@ -241,8 +254,8 @@ const mid=()=>{const a=[...ptr.values()];return[(a[0][0]+a[1][0])/2,(a[0][1]+a[1
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(ptr.size==2){pd=dist2();pm=mid()}};
 cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
  if(ptr.size==2){const d=dist2();if(pd)cam.z=Math.max(.6,Math.min(6,cam.z*d/pd));pd=d;const m=mid();if(pm&&!follow){const k=60/cam.z*.0016,mx=m[0]-pm[0],my=m[1]-pm[1];tg.x+=-Math.cos(yaw)*mx*k-Math.sin(yaw)*my*k;tg.z+=Math.sin(yaw)*mx*k-Math.cos(yaw)*my*k}pm=m}
- else{yaw-=dx*.007;pit=Math.max(.12,Math.min(1.45,pit+dy*.006))}};
-cv.onpointerup=e=>{if(ptr.size==1&&moved<8){const r=cv.getBoundingClientRect();let b=null,bd=50;for(const p of S.p){pv.set(p.x*TS,PH*.6,p.y*TS).project(cm);const d=Math.hypot((pv.x+1)/2*r.width+r.left-e.clientX,(1-pv.y)/2*r.height+r.top-e.clientY);if(pv.z<1&&d<bd){bd=d;b=p}}if(b){sel=follow=b.id;rt()}}ptr.delete(e.pointerId)};
+ else if(fp!=null){fpy-=dx*.006;fpp=Math.max(-1.1,Math.min(1.1,fpp-dy*.005))}else{yaw-=dx*.007;pit=Math.max(.12,Math.min(1.45,pit+dy*.006))}};
+cv.onpointerup=e=>{if(ptr.size==1&&moved<8){const r=cv.getBoundingClientRect();let b=null,bd=50;for(const p of S.p){pv.set(p.x*TS,PH*.6,p.y*TS).project(cm);const d=Math.hypot((pv.x+1)/2*r.width+r.left-e.clientX,(1-pv.y)/2*r.height+r.top-e.clientY);if(pv.z<1&&d<bd){bd=d;b=p}}if(b&&fp==null&&!plOn){sel=follow=b.id;rt()}}ptr.delete(e.pointerId)};
 cv.onpointercancel=e=>ptr.delete(e.pointerId);
 cv.onwheel=e=>{e.preventDefault();cam.z=Math.max(.6,Math.min(6,cam.z*(e.deltaY<0?1.1:.9)))};
 /* assets */
@@ -257,20 +270,87 @@ async function loadAll(){
 let last=performance.now(),ac=1;
 function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;lastSim=Date.now();if(cu>0){const t0=performance.now();while(cu>0&&S.p.length&&performance.now()-t0<30){step(.1);cu-=.1}if(cu<=0||!S.p.length)cu=0}if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<30)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=0;ctlr()}}let sd=ff!=null||cu>0?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
  ac+=dr;if(ac>.6){ac=0;rebuildStatic();rebuildHouses();rebuildTemple();assign()}
- upPeople(dr||.016);camUp();daylight();labels();rd.render(sc,cm);requestAnimationFrame(loop)}
+ upPeople(dr||.016);plUp(dr||.016);camUp();daylight();labels();rd.render(sc,cm);requestAnimationFrame(loop)}
+/* ---- Full screen ---- */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsOn=()=>document.body.classList.contains("fs");
+function toggleFS(){const on=!fsOn();document.body.classList.toggle("fs",on);
+ try{const d=document.documentElement;if(on){(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)}else if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}
+ ctlr()}
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl()&&fsOn()){document.body.classList.remove("fs");if(fp!=null)exitFP();if(plOn)exitPL();ctlr()}}));
+/* ---- First person: पात्रात शिरा ---- */
+let fp=null,fpy=0,fpp=-.05,fpFS=0;
+const fpO=document.createElement("div");fpO.id="fpo";
+fpO.innerHTML='<div id="fpi"></div><div id="fpb"><button onclick="speed=0">⏸</button><button onclick="speed=1">1×</button><button onclick="speed=10">10×</button><button onclick="speed=60">60×</button><button onclick="nextFP(-1)">⏮</button><button onclick="nextFP(1)">⏭</button><button onclick="exitFP()">⬇ उतरा</button></div>';
+stage.appendChild(fpO);
+async function enterFP(){if(plOn)exitPL();const a=S.p.filter(p=>!p.dead);if(!a.length)return;const s=byId(sel);fp=(s&&!s.dead?s:a[0]).id;sel=follow=fp;fpy=0;fpp=-.05;if(speed==0||speed>10)speed=1;
+ document.body.classList.add("fp");fpFS=fsOn()?0:1;if(fpFS)toggleFS();
+ try{await screen.orientation.lock("landscape")}catch(e){}
+ ctlr();rt();fpInfo()}
+function exitFP(){if(fp==null)return;const id=fp;fp=null;document.body.classList.remove("fp");try{screen.orientation.unlock()}catch(e){}
+ if(fpFS&&fsOn())toggleFS();fpFS=0;if(byId(id)){sel=follow=id}ctlr();rt()}
+function nextFP(d){const a=S.p.filter(p=>!p.dead);if(!a.length)return;let i=a.findIndex(p=>p.id==fp);i=(i+d+a.length)%a.length;fp=sel=follow=a[i].id;fpy=0;fpp=-.05;fpInfo()}
+function fpCam(){const p=byId(fp);if(!p||p.dead){exitFP();return camUp()}
+ const o=PO[fp],sl=p.task=="sleep",h=PH*(p.age<18?.5+p.age/36:1)*(sl?.3:.93),r=o?o.g.rotation.y:0,x=p.x*TS+Math.sin(r)*.5,z=p.y*TS+Math.cos(r)*.5;
+ if(o)o.g.visible=false;ring.visible=false;if(!ptr.size)fpy*=.985;
+ const a=r+fpy,c=Math.cos(fpp);cm.position.set(x,h,z);cm.lookAt(x+Math.sin(a)*c*10,h+Math.sin(fpp)*10,z+Math.cos(a)*c*10)}
+function fpInfo(){if(fp==null)return;const p=byId(fp);if(!p)return;const b=(i,v)=>i+" "+Math.round(Math.max(0,Math.min(100,v)))+"%";
+ $("fpi").innerHTML="<b>👁 "+p.n+"</b> · "+(p.age|0)+" वर्षे"+(p.job?" · "+p.job:"")+"<br>"+(TT[p.task]||p.task)+"<br>"+b("🍖",p.hun)+" "+b("💧",p.thi)+" "+b("⚡",p.ene)+"<br><small>वर्ष "+yr()+" · 👥"+S.p.length+"</small>"}
+setInterval(fpInfo,300);
+/* ---- Player avatar: विशेष पात्र (तुमच्या हातात) ---- */
+let plOn=false,plFS=0,plOld=2,av=null,me=null;const PSPD=5,keys={},joy={x:0,y:0};
+const blocked=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);return !ok(a,b)||occAt(a,b)==1};
+function mkAv(){if(!me){let sx=CX+.5,sy=CY+3.5;for(let r=0;r<12&&blocked(sx,sy);r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(blocked(sx,sy)&&!blocked(CX+.5+a,CY+3.5+b)){sx=CX+.5+a;sy=CY+3.5+b}me={x:sx,y:sy,r:0}}
+ if(av)return;const g=new THREE.Group(),cap=new THREE.Group();
+ cap.add(mesh(new THREE.CylinderGeometry(.35,.4,1.1,8),0xf59e0b,0,.55,0),mesh(new THREE.SphereGeometry(.3,8,6),0xf1c8a0,0,1.35,0));g.add(cap);
+ const mk=mesh(new THREE.ConeGeometry(.35,.8,4).rotateX(Math.PI),0xfde047,0,PH+1.1,0);g.add(mk);
+ const rg=new THREE.Mesh(new THREE.RingGeometry(.8,1.05,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf59e0b}));rg.position.y=.14;g.add(rg);
+ g.position.set(me.x*TS,0,me.y*TS);sc.add(g);av={g,cap,m:null,mk}}
+function plUp(dt){if(!av||!me)return;
+ if(!av.m&&CHM.M.length){const e=takeM({g:"M",id:0});if(e){av.m=e;av.g.add(e.root);av.cap.visible=false}}
+ let mv=false;
+ if(plOn){const jx=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),jy=joy.y+((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0),m=Math.hypot(jx,jy);
+  if(m>.08){const k=m>1?1/m:1,ix=jx*k,iy=jy*k,fx=-Math.sin(yaw),fz=-Math.cos(yaw),dx=fx*iy-fz*ix,dz=fz*iy+fx*ix,sp=PSPD*dt*Math.min(1,m*k);
+   const nx=me.x+dx*sp,ny=me.y+dz*sp;if(!blocked(nx,me.y))me.x=nx;if(!blocked(me.x,ny))me.y=ny;
+   let d=Math.atan2(dx,dz)-me.r;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;me.r+=d*.25;mv=true}}
+ av.g.position.set(me.x*TS,0,me.y*TS);av.g.rotation.y=me.r;av.mk.rotation.y+=dt*2;av.mk.position.y=PH+1.1+Math.sin(performance.now()/300)*.12;
+ if(av.m){anim(av.m,mv?"walk":"idle");av.m.mx.update(dt*(mv?1.8:1))}}
+function plCam(){if(!av||!me){exitPL();return camUp()}
+ tg.x+=(me.x*TS-tg.x)*.2;tg.z+=(me.y*TS-tg.z)*.2;ring.visible=false;
+ const d=Math.max(6,Math.min(40,32/cam.z));
+ cm.position.set(tg.x+Math.sin(yaw)*Math.cos(pit)*d,Math.sin(pit)*d+1.5,tg.z+Math.cos(yaw)*Math.cos(pit)*d);cm.lookAt(tg.x,2,tg.z)}
+const plO=document.createElement("div");plO.id="plo";
+plO.innerHTML='<div id="joy"><i id="jk"></i></div><div id="pli"></div><div id="plb"><button onclick="speed=0">⏸</button><button onclick="speed=1">1×</button><button onclick="speed=10">10×</button><button onclick="speed=60">60×</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="exitPL()">⬆ परत</button></div>';
+stage.appendChild(plO);
+const J=$("joy"),JK=$("jk");let jid=null;
+const jset=e=>{const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy),R=r.width/2-10;if(m>R){dx*=R/m;dy*=R/m}JK.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/R;joy.y=-dy/R};
+J.onpointerdown=e=>{jid=e.pointerId;J.setPointerCapture(jid);jset(e)};J.onpointermove=e=>{if(e.pointerId==jid)jset(e)};
+J.onpointerup=J.onpointercancel=e=>{if(e.pointerId==jid){jid=null;joy.x=joy.y=0;JK.style.transform=""}};
+addEventListener("keydown",e=>{if(!plOn)return;const k=e.key.toLowerCase();keys[k]=1;if(k.startsWith("arrow"))e.preventDefault()});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
+async function enterPL(){if(fp!=null)exitFP();mkAv();plOn=true;plOld=cam.z;cam.z=2;follow=null;
+ document.body.classList.add("pl");plFS=fsOn()?0:1;if(plFS)toggleFS();
+ try{await screen.orientation.lock("landscape")}catch(e){}
+ ctlr();plInfo()}
+function exitPL(){if(!plOn)return;plOn=false;joy.x=joy.y=0;JK.style.transform="";document.body.classList.remove("pl");try{screen.orientation.unlock()}catch(e){}
+ if(plFS&&fsOn())toggleFS();plFS=0;cam.z=plOld;follow=null;ctlr();rt()}
+function plInfo(){if(!plOn||!me)return;const n=near(S.p,me.x,me.y);let s="<b>🧍 तुम्ही</b> · वर्ष "+yr()+" · 👥"+S.p.length;
+ if(n&&Math.hypot(n.x-me.x,n.y-me.y)<8)s+="<br>👋 <b>"+n.n+"</b> ("+(n.age|0)+")"+(n.job?" · "+n.job:"")+"<br>"+(TT[n.task]||n.task);
+ $("pli").innerHTML=s}
+setInterval(plInfo,300);
 /* ---- Auto-save / load (IndexedDB) ---- */
 const SAVEKEY="joelmira3d_v1";
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("jm3d",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const dbGet=async()=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction("s").objectStore("s").get(SAVEKEY);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
 const dbPut=async v=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,SAVEKEY);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})};
-function saveNow(){try{if(!S)return;dbPut({S:JSON.stringify(S),snaps,speed,tab,cam:{x:cam.x,y:cam.y,z:cam.z},follow,sel,cu,ts:lastSim}).catch(()=>{})}catch(e){}}
+function saveNow(){try{if(!S)return;dbPut({S:JSON.stringify(S),snaps,speed,tab,cam:{x:cam.x,y:cam.y,z:cam.z},follow,sel,cu,me,ts:lastSim}).catch(()=>{})}catch(e){}}
 let nwT=0;
 function newGame(b){if(!nwT){nwT=setTimeout(()=>{nwT=0;ctlr()},3000);b.textContent="⚠️ पुन्हा दाबा (सेव्ह मिटेल)";return}
  clearTimeout(nwT);nwT=0;init();ctlr();saveNow()}
 async function boot(){let d=null;try{d=await dbGet()}catch(e){}
  let ok2=false;
  if(d&&d.S){try{S=JSON.parse(d.S);snaps=d.snaps||{};speed=d.speed||0;tab=d.tab||0;if(d.cam)Object.assign(cam,d.cam);
-  follow=d.follow&&byId(d.follow)?d.follow:null;sel=d.sel&&byId(d.sel)?d.sel:(S.p[0]?S.p[0].id:null);ok2=true;cu=Math.min(CUMAX,(d.cu||0)+(speed>0?Math.max(0,Date.now()-(d.ts||Date.now()))/1000*speed/DAY:0))}catch(e){ok2=false}}
+  follow=d.follow&&byId(d.follow)?d.follow:null;sel=d.sel&&byId(d.sel)?d.sel:(S.p[0]?S.p[0].id:null);if(d.me){me=d.me;mkAv()}ok2=true;cu=Math.min(CUMAX,(d.cu||0)+(speed>0?Math.max(0,Date.now()-(d.ts||Date.now()))/1000*speed/DAY:0))}catch(e){ok2=false}}
  if(!ok2)init();
  ctlr();rt();rs();setInterval(upd,300);loadAll();requestAnimationFrame(loop);
  setInterval(saveNow,10000);
