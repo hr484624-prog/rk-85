@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Joel & Mira 3D City</title>
+<body style="background:#111;color:#fff;font-family:sans-serif;padding:20px">⏳ लोड होत आहे…</body>
+<script>
+fetch("index.html",{cache:"no-store"}).then(r=>r.text()).then(t=>{
+  t=t.replace(/<script>const ASSETS=\{"ch":\{\},"glb":\{\}\};[\s\S]*?<\/script>/,'<script src="assets.js"><\/script>');
+  document.open();document.write(t);document.close();
+}).catch(e=>{document.body.textContent="त्रुटी: "+e});
+</script>
