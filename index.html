@@ -48,7 +48,7 @@ const free=(x,y)=>ok(x,y)&&!S.occ[y*W+x]&&x!=CX&&y!=CY;
 const MN=["Arjun","Rohan","Aarav","Vihaan","Sahil","Karan","Om","Yash","Dev","Neel","Ishaan","Kabir"],FN=["Anaya","Diya","Sara","Riya","Isha","Tara","Naina","Kiara","Zoya","Aditi","Pari","Meera"];
 const nm=g=>(g=="M"?MN:FN)[rnd(12)|0];
 const ERN=["तंबू वस्ती","गाव","शहर","महानगर"];
-const TT={drink:"तहान लागली, तळ्याकडे जातोय",eat:"भूक लागली, अन्न साठ्याकडे जातोय",eat2:"झुडपातून फळे खातोय",sleep:"थकलोय, झोपायला चाललोय",forage:"अन्न गोळा करतोय",chop:"घरासाठी लाकूड तोडतोय",build:"बांधकाम करतोय",plant:"झाड/फूल लावतोय",chat:"गप्पा मारतोय",play:"खेळतोय",idle:"विचार करतोय",pray:"Hitesh देवाची प्रार्थना करतोय 🙏",drive:"गाडी चालवतोय 🚗"};
+const TT={drink:"तहान लागली, तळ्याकडे जातोय",eat:"भूक लागली, अन्न साठ्याकडे जातोय",eat2:"झुडपातून फळे खातोय",sleep:"थकलोय, झोपायला चाललोय",forage:"अन्न गोळा करतोय",chop:"घरासाठी लाकूड तोडतोय",build:"बांधकाम करतोय",plant:"झाड/फूल लावतोय",chat:"गप्पा मारतोय",play:"खेळतोय",idle:"विचार करतोय",pray:" chatgpt ची प्रार्थना करतोय 🙏",drive:"गाडी चालवतोय 🚗"};
 let S,speed=10,cam={x:CX,y:CY,z:2},follow=1,sel=1,snaps={},tab=0,pair=0;
 const era=()=>{const n=S.p.length;return n<8?0:n<20?1:n<45?2:3};
 const yr=()=>Math.floor(S.t/YR);
@@ -95,7 +95,7 @@ function act(p,dt){
  else if(k=="build"||k=="plant"){const b=p.b;if(!b){done(p);return}
   if(p.w>(b.k=="r"||k=="plant"?.2:b.k=="T"?2:.5)){const i=b.y*W+b.x;
    if(b.k=="h"){S.houses.push({x:b.x,y:b.y});S.occ[i]=1;if(S.houses.length<10||S.houses.length%5==0)log("🏠 घर बांधले (एकूण "+S.houses.length+")")}
-   else if(b.k=="T"){S.temple={x:b.x,y:b.y};S.tb=0;S.occ[i]=1;log("🛕 Hitesh देवाचे मंदिर बांधले! सगळे आपल्या देवाची पूजा करतात")}else if(b.k=="w"){S.wells.push({x:b.x,y:b.y});S.occ[i]=1;log("💧 विहीर खोदली")}else if(b.k=="f"){S.farms.push({x:b.x,y:b.y});S.occ[i]=1;if(S.farms.length%3==1)log("🌾 नवीन शेत तयार")}
+   else if(b.k=="T"){S.temple={x:b.x,y:b.y};S.tb=0;S.occ[i]=1;log("🛕 chatgpt च मंदिर बांधले! सगळे आपल्या देवाची पूजा करतात")}else if(b.k=="w"){S.wells.push({x:b.x,y:b.y});S.occ[i]=1;log("💧 विहीर खोदली")}else if(b.k=="f"){S.farms.push({x:b.x,y:b.y});S.occ[i]=1;if(S.farms.length%3==1)log("🌾 नवीन शेत तयार")}
    else if(b.k=="r"){S.roads.push({x:b.x,y:b.y});S.occ[i]=2}
    else if(b.k=="t"){S.trees.push({x:b.x,y:b.y,g:0});S.occ[i]=1}
    else{S.flow.push({x:b.x,y:b.y,c:rnd(3)|0});S.occ[i]=1}
@@ -146,7 +146,7 @@ function jumpTo(y){y=Math.max(0,Math.floor(+y||0));
 const rewind=()=>jumpTo(yr()-5);
 /* ---- UI ---- */
 function ctlr(){$("ctl").innerHTML=[[0,"⏸"],[1,"1×"],[10,"10×"],[60,"60×"],[240,"240×"],[1000,"1000×"]].map(a=>`<button class="${speed==a[0]?"on":""}" onclick="speed=${a[0]};ctlr()">${a[1]}</button>`).join("")+
- `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button><button onclick="plOn?exitPL():enterPL()">${plOn?"⬆ परत स्वर्गात":"🙏 Hitesh देव उतरतात"}</button><button onclick="fp!=null?exitFP():enterFP()">${fp!=null?"⬇ बाहेर":"👁 आत शिरा"}</button><button onclick="toggleFS()">${fsOn()?"🗗 बाहेर":"⛶ फुल स्क्रीन"}</button>`}
+ `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button><button onclick="plOn?exitPL():enterPL()">${plOn?"⬆ परत स्वर्गात": chatgpt उतरतात"}</button><button onclick="fp!=null?exitFP():enterFP()">${fp!=null?"⬇ बाहेर":"👁 आत शिरा"}</button><button onclick="toggleFS()">${fsOn()?"🗗 बाहेर":"⛶ फुल स्क्रीन"}</button>`}
 function fl(id){const p=byId(id)||S.p[0];if(p){sel=follow=p.id;rt()}}
 const bar=(l,v,c)=>`<div class="r"><span>${l}</span><i><b style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></b></i></div>`;
 function bless(){S.food=Math.min(60+S.p.length*8,S.food+30);S.wood=Math.min(250,S.wood+30);S.p.forEach(p=>{p.hun=Math.min(100,p.hun+30);p.thi=Math.min(100,p.thi+30)});log("✨ Hitesh देवाचा आशीर्वाद – अन्न, लाकूड, पाणी मिळाले")}
