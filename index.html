@@ -48,7 +48,7 @@ const free=(x,y)=>ok(x,y)&&!S.occ[y*W+x]&&x!=CX&&y!=CY;
 const MN=["Arjun","Rohan","Aarav","Vihaan","Sahil","Karan","Om","Yash","Dev","Neel","Ishaan","Kabir"],FN=["Anaya","Diya","Sara","Riya","Isha","Tara","Naina","Kiara","Zoya","Aditi","Pari","Meera"];
 const nm=g=>(g=="M"?MN:FN)[rnd(12)|0];
 const ERN=["तंबू वस्ती","गाव","शहर","महानगर"];
-const TT={drink:"तहान लागली, तळ्याकडे जातोय",eat:"भूक लागली, अन्न साठ्याकडे जातोय",eat2:"झुडपातून फळे खातोय",sleep:"थकलोय, झोपायला चाललोय",forage:"अन्न गोळा करतोय",chop:"घरासाठी लाकूड तोडतोय",build:"बांधकाम करतोय",plant:"झाड/फूल लावतोय",chat:"गप्पा मारतोय",play:"खेळतोय",idle:"विचार करतोय",pray:" chatgpt ची प्रार्थना करतोय 🙏",drive:"गाडी चालवतोय 🚗"};
+const TT={drink:"तहान लागली, तळ्याकडे जातोय",eat:"भूक लागली, अन्न साठ्याकडे जातोय",eat2:"झुडपातून फळे खातोय",sleep:"थकलोय, झोपायला चाललोय",forage:"अन्न गोळा करतोय",chop:"घरासाठी लाकूड तोडतोय",build:"बांधकाम करतोय",plant:"झाड/फूल लावतोय",chat:"गप्पा मारतोय",play:"खेळतोय",idle:"विचार करतोय",pray:"Claude देवाची प्रार्थना करतोय 🙏",drive:"गाडी चालवतोय 🚗"};
 let S,speed=10,cam={x:CX,y:CY,z:2},follow=1,sel=1,snaps={},tab=0,pair=0;
 const era=()=>{const n=S.p.length;return n<8?0:n<20?1:n<45?2:3};
 const yr=()=>Math.floor(S.t/YR);
@@ -60,7 +60,7 @@ function init(){
  for(let i=0;i<420;i++){const x=rnd(W)|0,y=rnd(H)|0;if(free(x,y)&&Math.hypot(x-CX,y-CY)>4){S.occ[y*W+x]=1;S.trees.push({x,y,g:1})}}
  for(let i=0;i<70;i++){const c=i<12;const x=c?CX+(rnd(24)-12|0):rnd(W)|0,y=c?CY+(rnd(24)-12|0):rnd(H)|0;if(free(x,y)){S.occ[y*W+x]=1;S.bush.push({x,y,f:3})}}
  mk("Joel","M",22,CX-1,CY+2);mk("Mira","F",21,CX+1,CY+2);
- follow=sel=1;snaps={};log("🌍 Hitesh देवाने Joel आणि Mira ला जन्म दिला – प्रवास सुरू");snaps[0]=JSON.stringify(S)}
+ follow=sel=1;snaps={};log("🌍 Claude देवाने Joel आणि Mira ला जन्म दिला – प्रवास सुरू");snaps[0]=JSON.stringify(S)}
 const near=(a,x,y,f)=>{let b=null,d=1e9;for(const o of a){if(f&&!f(o))continue;const e=(o.x-x)**2+(o.y-y)**2;if(e<d){d=e;b=o}}return b};
 function spot(r0,r1){for(let k=0;k<60;k++){const a=rnd(6.283),r=r0+rnd(r1-r0),x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r);if(free(x,y))return{x,y}}return null}
 function roadAt(i){if(!i)return{x:CX,y:CY};const d=((i-1)>>2)+1,v=[[d,0],[-d,0],[0,d],[0,-d]][(i-1)&3];return{x:CX+v[0],y:CY+v[1]}}
@@ -95,7 +95,7 @@ function act(p,dt){
  else if(k=="build"||k=="plant"){const b=p.b;if(!b){done(p);return}
   if(p.w>(b.k=="r"||k=="plant"?.2:b.k=="T"?2:.5)){const i=b.y*W+b.x;
    if(b.k=="h"){S.houses.push({x:b.x,y:b.y});S.occ[i]=1;if(S.houses.length<10||S.houses.length%5==0)log("🏠 घर बांधले (एकूण "+S.houses.length+")")}
-   else if(b.k=="T"){S.temple={x:b.x,y:b.y};S.tb=0;S.occ[i]=1;log("🛕 chatgpt च मंदिर बांधले! सगळे आपल्या देवाची पूजा करतात")}else if(b.k=="w"){S.wells.push({x:b.x,y:b.y});S.occ[i]=1;log("💧 विहीर खोदली")}else if(b.k=="f"){S.farms.push({x:b.x,y:b.y});S.occ[i]=1;if(S.farms.length%3==1)log("🌾 नवीन शेत तयार")}
+   else if(b.k=="T"){S.temple={x:b.x,y:b.y};S.tb=0;S.occ[i]=1;log("🛕 Claude देवाचे मंदिर बांधले! सगळे आपल्या देवाची पूजा करतात")}else if(b.k=="w"){S.wells.push({x:b.x,y:b.y});S.occ[i]=1;log("💧 विहीर खोदली")}else if(b.k=="f"){S.farms.push({x:b.x,y:b.y});S.occ[i]=1;if(S.farms.length%3==1)log("🌾 नवीन शेत तयार")}
    else if(b.k=="r"){S.roads.push({x:b.x,y:b.y});S.occ[i]=2}
    else if(b.k=="t"){S.trees.push({x:b.x,y:b.y,g:0});S.occ[i]=1}
    else{S.flow.push({x:b.x,y:b.y,c:rnd(3)|0});S.occ[i]=1}
@@ -146,10 +146,10 @@ function jumpTo(y){y=Math.max(0,Math.floor(+y||0));
 const rewind=()=>jumpTo(yr()-5);
 /* ---- UI ---- */
 function ctlr(){$("ctl").innerHTML=[[0,"⏸"],[1,"1×"],[10,"10×"],[60,"60×"],[240,"240×"],[1000,"1000×"]].map(a=>`<button class="${speed==a[0]?"on":""}" onclick="speed=${a[0]};ctlr()">${a[1]}</button>`).join("")+
- `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button><button onclick="plOn?exitPL():enterPL()">${plOn?"⬆ परत स्वर्गात": chatgpt उतरतात"}</button><button onclick="fp!=null?exitFP():enterFP()">${fp!=null?"⬇ बाहेर":"👁 आत शिरा"}</button><button onclick="toggleFS()">${fsOn()?"🗗 बाहेर":"⛶ फुल स्क्रीन"}</button>`}
+ `<button onclick="rewind()">⏪ ५ वर्षे मागे</button><button onclick="fl(1)">🎥 Joel</button><button onclick="fl(2)">🎥 Mira</button><button onclick="follow=null">🆓 Free</button><button onclick="bless()">✨ आशीर्वाद</button><button onclick="cam.z=Math.min(6,cam.z*1.3)">＋</button><button onclick="cam.z=Math.max(.6,cam.z/1.3)">－</button><button onclick="newGame(this)">🔄 नवीन</button><button onclick="plOn?exitPL():enterPL()">${plOn?"⬆ परत स्वर्गात":"🙏 Claude देव उतरतात"}</button><button onclick="fp!=null?exitFP():enterFP()">${fp!=null?"⬇ बाहेर":"👁 आत शिरा"}</button><button onclick="toggleFS()">${fsOn()?"🗗 बाहेर":"⛶ फुल स्क्रीन"}</button>`}
 function fl(id){const p=byId(id)||S.p[0];if(p){sel=follow=p.id;rt()}}
 const bar=(l,v,c)=>`<div class="r"><span>${l}</span><i><b style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></b></i></div>`;
-function bless(){S.food=Math.min(60+S.p.length*8,S.food+30);S.wood=Math.min(250,S.wood+30);S.p.forEach(p=>{p.hun=Math.min(100,p.hun+30);p.thi=Math.min(100,p.thi+30)});log("✨ Hitesh देवाचा आशीर्वाद – अन्न, लाकूड, पाणी मिळाले")}
+function bless(){S.food=Math.min(60+S.p.length*8,S.food+30);S.wood=Math.min(250,S.wood+30);S.p.forEach(p=>{p.hun=Math.min(100,p.hun+30);p.thi=Math.min(100,p.thi+30)});log("✨ Claude देवाचा आशीर्वाद – अन्न, लाकूड, पाणी मिळाले")}
 function tm(){const mx=Math.max(...Object.keys(snaps).map(Number),0),st='style="padding:8px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--fg);width:110px"';
  return`<h3>⏳ टाइम मशीन</h3><p id="tmy">वर्ष ${yr()}</p><input type="range" id="tmr" min="0" max="${mx}" value="${Math.min(yr(),mx)}" style="width:100%" oninput="$('tmy').textContent='वर्ष '+this.value" onchange="jumpTo(+this.value)"><p style="margin:6px 0"><button onclick="jumpTo(+$('tmr').value)">▶ या वर्षावर जा</button> <button onclick="jumpTo(yr()-10)">−10</button> <button onclick="jumpTo(yr()+10)">+10</button> <button onclick="if(ff!=null){ff=null;speed=ffSp;ctlr()}">⏹</button></p><p style="margin:6px 0"><input id="tmn" type="number" onkeydown="if(event.key=='Enter')jumpTo(this.value)" placeholder="कोणतेही वर्ष" ${st}> <button onclick="jumpTo($('tmn').value)">जा</button></p><p class="th" id="tms"></p><p class="th">स्लायडर सोडला की थेट त्या वर्षावर जाते. मागचे वर्ष लगेच; पुढचे न पाहिलेले वर्ष पूर्ण वेगाने (प्रगती वरच्या HUD मध्ये).</p>`}
 function proj(y){const h=S.hist,n=S.p.length,k=Math.min(8,h.length-1);let r=.02;if(k>=1)r=Math.pow(n/Math.max(1,h[h.length-1-k][1]),1/k)-1;r=Math.max(-.08,Math.min(.06,r));return{r,v:Math.min(800,Math.round(n*Math.pow(1+r,y)))}}
@@ -239,7 +239,7 @@ function upPeople(dt){
  const s=byId(sel);ring.visible=!!s;if(s)ring.position.set(s.x*TS,.12,s.y*TS)}
 const LB=[0,1,2,3].map(()=>{const d=document.createElement("div");d.className="lb";stage.appendChild(d);return d}),pv=new THREE.Vector3();
 function labels(){const ids=[...new Set([1,2,sel])].filter(x=>x&&x!=fp),w=stage.clientWidth,h=stage.clientHeight;
- LB.forEach((d,i)=>{if(i==3){if(!S.temple){d.style.display="none";return}pv.set((S.temple.x+.5)*TS,10,(S.temple.y+.5)*TS).project(cm);if(pv.z>1){d.style.display="none";return}d.style.display="block";d.textContent="🛕 Hitesh देवाचे मंदिर";d.style.left=(pv.x+1)/2*w+"px";d.style.top=(1-pv.y)/2*h+"px";return}const p=byId(ids[i]);if(!p){d.style.display="none";return}pv.set(p.x*TS,PH*1.3,p.y*TS).project(cm);
+ LB.forEach((d,i)=>{if(i==3){if(!S.temple){d.style.display="none";return}pv.set((S.temple.x+.5)*TS,10,(S.temple.y+.5)*TS).project(cm);if(pv.z>1){d.style.display="none";return}d.style.display="block";d.textContent="🛕 Claude देवाचे मंदिर";d.style.left=(pv.x+1)/2*w+"px";d.style.top=(1-pv.y)/2*h+"px";return}const p=byId(ids[i]);if(!p){d.style.display="none";return}pv.set(p.x*TS,PH*1.3,p.y*TS).project(cm);
   if(pv.z>1){d.style.display="none";return}d.style.display="block";d.textContent=p.n;d.style.left=(pv.x+1)/2*w+"px";d.style.top=(1-pv.y)/2*h+"px"})}
 /* camera */
 let yaw=.8,pit=.65;const tg=new THREE.Vector3(CX*TS,0,CY*TS);
@@ -317,7 +317,7 @@ function plUp(dt){if(!av||!me)return;
  av.g.position.set(me.x*TS,0,me.y*TS);av.g.rotation.y=me.r;av.mk.rotation.y+=dt*2;av.mk.position.y=PH+1.1+Math.sin(performance.now()/300)*.12;
  if(av.m){anim(av.m,mv?"walk":"idle");av.m.mx.update(dt*(mv?1.8:1))}
  pv.set(me.x*TS,PH*2.1,me.y*TS).project(cm);const L=avL;if(pv.z>1){L.style.display="none"}else{L.style.display="block";L.style.left=(pv.x+1)/2*stage.clientWidth+"px";L.style.top=(1-pv.y)/2*stage.clientHeight+"px"}}
-const avL=document.createElement("div");avL.className="lb";avL.style.display="none";avL.style.background="#b45309";avL.textContent="🙏 Hitesh देव";stage.appendChild(avL);
+const avL=document.createElement("div");avL.className="lb";avL.style.display="none";avL.style.background="#b45309";avL.textContent="🙏 Claude देव";stage.appendChild(avL);
 function plCam(){if(!av||!me){exitPL();return camUp()}
  tg.x+=(me.x*TS-tg.x)*.2;tg.z+=(me.y*TS-tg.z)*.2;ring.visible=false;
  const d=Math.max(6,Math.min(40,32/cam.z));
@@ -331,13 +331,13 @@ J.onpointerdown=e=>{jid=e.pointerId;J.setPointerCapture(jid);jset(e)};J.onpointe
 J.onpointerup=J.onpointercancel=e=>{if(e.pointerId==jid){jid=null;joy.x=joy.y=0;JK.style.transform=""}};
 addEventListener("keydown",e=>{if(!plOn)return;const k=e.key.toLowerCase();keys[k]=1;if(k.startsWith("arrow"))e.preventDefault()});
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
-async function enterPL(){if(fp!=null)exitFP();if(!me)log("✨ Hitesh देव स्वतः पृथ्वीवर उतरले");mkAv();plOn=true;plOld=cam.z;cam.z=2;follow=null;
+async function enterPL(){if(fp!=null)exitFP();if(!me)log("✨ Claude देव स्वतः पृथ्वीवर उतरले");mkAv();plOn=true;plOld=cam.z;cam.z=2;follow=null;
  document.body.classList.add("pl");plFS=fsOn()?0:1;if(plFS)toggleFS();
  try{await screen.orientation.lock("landscape")}catch(e){}
  ctlr();plInfo()}
 function exitPL(){if(!plOn)return;plOn=false;joy.x=joy.y=0;JK.style.transform="";document.body.classList.remove("pl");try{screen.orientation.unlock()}catch(e){}
  if(plFS&&fsOn())toggleFS();plFS=0;cam.z=plOld;follow=null;ctlr();rt()}
-function plInfo(){if(!plOn||!me)return;const n=near(S.p,me.x,me.y);let s="<b>🙏 Hitesh देव</b> · वर्ष "+yr()+" · 👥"+S.p.length;
+function plInfo(){if(!plOn||!me)return;const n=near(S.p,me.x,me.y);let s="<b>🙏 Claude देव</b> · वर्ष "+yr()+" · 👥"+S.p.length;
  if(n&&Math.hypot(n.x-me.x,n.y-me.y)<8)s+="<br>👋 <b>"+n.n+"</b> ("+(n.age|0)+")"+(n.job?" · "+n.job:"")+"<br>"+(TT[n.task]||n.task);
  $("pli").innerHTML=s}
 setInterval(plInfo,300);
@@ -360,7 +360,7 @@ async function boot(){let d=null;try{d=await dbGet()}catch(e){}
  document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNow();else{if(speed>0&&ff==null)cu=Math.min(CUMAX,cu+Math.max(0,Date.now()-lastSim)/1000*speed/DAY);lastSim=Date.now()}});
  addEventListener("pagehide",saveNow)}
 
-/* ===== शहरातल्या माणसांची AI (१० कल्पना) — मोठ्या <script> मधील शेवटच्या `boot();` च्या अगदी आधी पेस्ट करा ===== */
+/* ===== शहरातल्या माणसांची AI (१० कल्पना) ===== */
 (()=>{
 const TR=["धीट","आळशी","मेहनती","भित्रा","मैत्रीपूर्ण"],LAB={chop:"लाकूडतोड",build:"बांधकाम",farm:"शेती"},
  JM={"लाकूडतोड्या":"chop","बांधकाम कामगार":"build","मंदिर कारागीर":"build","रस्ते कामगार":"build","विहीर खोदणारा":"build","शेतकरी":"farm","माळी":"farm","अन्न संग्राहक":"farm"},
@@ -509,7 +509,7 @@ const _html=html;html=()=>{if(tab==0){const p=byId(sel);if(p){ens(p);const pt=by
  return _html()};
 const _upd=upd;upd=()=>{_upd();const e=[];if(S.dr>0)e.push("☀️दुष्काळ");if(S.pl>0)e.push("🦠साथ");if(S.al>0)e.push("⚠️संकट");if(S.fe)e.push("🎉"+S.fe.n);if(e.length)$("hud").textContent+=" · "+e.join(" ")};
 
-/* --- देवाशी संवाद (🙏 Hitesh देव उतरतात मोडमध्ये जवळ गेल्यावर) --- */
+/* --- देवाशी संवाद (🙏 Claude देव उतरतात मोडमध्ये जवळ गेल्यावर) --- */
 document.head.appendChild(Object.assign(document.createElement("style"),{textContent:"#gd{position:absolute;right:10px;bottom:12px;max-width:46%;display:none;background:rgba(0,0,0,.65);color:#fff;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;pointer-events:auto}#gd button{margin:4px 4px 0 0;background:rgba(255,255,255,.2);color:#fff;border:0;padding:7px 9px}"}));
 const gdEl=Object.assign(document.createElement("div"),{id:"gd"});$("plo").appendChild(gdEl);let gt=null;
 function needTxt(p){const m=p.mo;if(p.pr&&p.prT>S.t)return p.pr;if(p.thi<40)return"देवा, खूप तहान लागली आहे…";if(p.hun<35)return"देवा, भुकेने जीव जातोय…";
@@ -522,9 +522,9 @@ setInterval(()=>{if(!plOn||!me){gdEl.style.display="none";gt=null;return}
 window.gdAct=a=>{const p=gt&&byId(gt.id);if(!p)return;ens(p);const m=p.mo,pr=p.pr&&p.prT>S.t;
  if(a==1){p.fa=cl(p.fa+15);m.joy=cl(m.joy+30);m.fear=0;p.hun=cl(p.hun+40);p.thi=cl(p.thi+40);p.ene=cl(p.ene+25);if(p.hp!=null)p.hp=100;
   if(m.lone>65){const q=near(S.p,p.x,p.y,o=>o!=p);if(q){link(p,q,25);m.lone=20}}
-  if(pr){if(S.dr>0){S.dr=0;log("🌧️ Hitesh देवाच्या कृपेने पाऊस पडला")}if(S.pl>2)S.pl=2}
-  story(`🙏 Hitesh देवाने ${kin(p)} ला आशीर्वाद दिला आणि त्याची श्रद्धा वाढली`)}
- else if(a==2){p.fa=cl(p.fa-20);m.joy=cl(m.joy-30);m.fear=cl(m.fear+40);m.ang=cl(m.ang+25);p.ene=cl(p.ene-25);story(`⚡ Hitesh देवाने ${kin(p)} ला शिक्षा दिली आणि श्रद्धा डळमळली`)}
+  if(pr){if(S.dr>0){S.dr=0;log("🌧️ Claude देवाच्या कृपेने पाऊस पडला")}if(S.pl>2)S.pl=2}
+  story(`🙏 Claude देवाने ${kin(p)} ला आशीर्वाद दिला आणि त्याची श्रद्धा वाढली`)}
+ else if(a==2){p.fa=cl(p.fa-20);m.joy=cl(m.joy-30);m.fear=cl(m.fear+40);m.ang=cl(m.ang+25);p.ene=cl(p.ene-25);story(`⚡ Claude देवाने ${kin(p)} ला शिक्षा दिली आणि श्रद्धा डळमळली`)}
  else{p.fa=cl(p.fa+3);m.joy=cl(m.joy+5)}
  p.pr="";p.gcd=S.t+3;gt=null;gdEl.style.display="none"};
 })();
@@ -576,6 +576,65 @@ setInterval(()=>{if(!live()||speed>10||document.hidden)return;const night=Math.c
 /* 🔊/🔇 बटण */
 window.sndT=()=>{on=!on;try{localStorage.setItem("jm_snd",on?"1":"0")}catch(e){}A();if(mg)mg.gain.value=on?.5:0;ctlr()};
 const _c=ctlr;ctlr=()=>{_c();$("ctl").insertAdjacentHTML("beforeend",`<button onclick="sndT()">${on?"🔊 आवाज":"🔇 आवाज"}</button>`)};
+})();
+
+/* ===== लोकांचा आवाज v2: स्वतःच्या मनातून, मुलगा/मुलगी/मूल वेगळा आवाज ===== */
+(()=>{
+const ss=window.speechSynthesis;if(!ss)return;
+const pk=a=>a[Math.random()*a.length|0],cd={};
+const sub=Object.assign(document.createElement("div"),{id:"sub"});
+sub.style.cssText="position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:80%;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;display:none;pointer-events:none;text-align:center";
+stage.appendChild(sub);
+let ls=0;
+const show=t=>{sub.textContent=t;sub.style.display="block";clearTimeout(show.t);show.t=setTimeout(()=>sub.style.display="none",5000)};
+function voiceFor(p){
+ const all=ss.getVoices(),pick1=re=>all.filter(x=>re.test(x.lang)),L=pick1(/^mr/i).length?pick1(/^mr/i):pick1(/^hi/i).length?pick1(/^hi/i):pick1(/^en-IN/i);
+ const fe=L.filter(x=>/female|aarohi|swara|heera|lekha|kalpana/i.test(x.name)),
+  ma=L.filter(x=>/manohar|madhur|hemant|(^|\W)male/i.test(x.name)&&!/female/i.test(x.name));
+ return((p.g=="F"?fe:ma)[0])||L[0]||null}
+function th(p){
+ const m=p.mo||{},f=p.g=="F",t=p.tr,pt=byId(p.pt);
+ if(p.pr&&p.prT>S.t)return p.pr;
+ if(p.gr>0)return pk(["मला त्यांची खूप आठवण येतेय…","ते गेले, आता सगळं रिकामं वाटतंय","देवा, हे दुःख सहन होत नाही"]);
+ if(m.fear>60)return pk(["मला भीती वाटतेय…","काहीतरी वाईट होणार आहे का?","आपण सुरक्षित आहोत ना?"]);
+ if(m.ang>60)return pk(["मला खूप राग आलाय!","हे काय चाललंय!"]);
+ if(p.thi<40)return pk(["खूप तहान लागलीय","घसा सुकलाय, पाणी हवं"]);
+ if(p.hun<35)return pk(["पोटात कावळे ओरडतायत","भुकेने जीव कासावीस झालाय"]);
+ if(p.ene<25)return f?"डोळे जड झालेत, मी थकलेय":"डोळे जड झालेत, मी थकलोय";
+ if(m.lone>65)return pk(["एकटं वाटतंय, कोणी बोलेल का?","कुणी मित्र असता तर बरं झालं असतं"]);
+ if(pt&&Math.random()<.25)return pk([pt.n+" कुठे आहे?",pt.n+" सोबत असली की बरं वाटतं"]);
+ if(m.joy>75)return pk(["आज किती छान वाटतंय!","मन अगदी आनंदी आहे"]);
+ if(p.age<18)return pk(["मला खेळायचंय!","पकडापकडी खेळूया!","मोठेपणी मी पण काम करेन"]);
+ const TL={"आळशी":["जरा आराम करावा","एवढं काम कशाला?"],"मेहनती":["आणखी थोडं काम करूया","काम संपवल्याशिवाय चैन नाही"],
+  "धीट":["मी कशालाच घाबरत नाही","चला, मी पुढे जातो"],"भित्रा":["काही वाईट तर होणार नाही ना?","मी जपून जातो"],"मैत्रीपूर्ण":["सगळे माझे मित्र आहेत","चला, एकत्र काम करूया"]};
+ const KL={chat:["आज गावात काय विशेष?","तू कसा आहेस?"],fest:["किती आनंदाचा दिवस!"],gather:["सगळे एकत्र राहूया"],pray:["हे Claude देवा, आमचं रक्षण कर"],
+  teach:["बाळांनो, नीट ऐका"],trade:["ताजं अन्न घ्या!"],heal:["काळजी करू नका, बरं वाटेल"],build:["घर मजबूत बांधूया"],chop:["हे झाड मजबूत आहे"],
+  farmwork:["यंदा पीक चांगलं येईल"],forage:["ही फळं किती गोड आहेत"],plant:["हे झाड मोठं होईल"],drink:["पाणी किती गोड आहे"],explore:["पलीकडे काय असेल?"]};
+ return Math.random()<.35&&TL[t]?pk(TL[t]):KL[p.task]?pk(KL[p.task]):null}
+setInterval(()=>{
+ let on=true;try{on=localStorage.getItem("jm_snd")!="0"}catch(e){}
+ if(!on||speed>60||document.hidden||ff!=null)return;if(ss.speaking&&Date.now()-ls<8000)return;if(ss.speaking)ss.cancel();
+ let lx,ly;if(fp!=null){const p=byId(fp);if(!p)return;lx=p.x;ly=p.y}else if(plOn&&me){lx=me.x;ly=me.y}else{lx=tg.x/TS;ly=tg.z/TS}
+ let b=null,bd=14;
+ for(const p of S.p){if(p.id==fp||(cd[p.id]||0)>S.t)continue;const d=Math.hypot(p.x-lx,p.y-ly);if(d>=bd)continue;
+  if(Math.random()<.5)continue;const t=th(p);if(t){bd=d;b={p,t}}}
+ if(!b)return;
+ const{p,t}=b;cd[p.id]=S.t+.7;
+ const u=new SpeechSynthesisUtterance(t),v=voiceFor(p);if(v){u.voice=v;u.lang=v.lang}else u.lang="hi-IN";
+ ls=Date.now();u.onerror=e=>show("आवाज त्रुटी: "+e.error);
+ const j=((p.id*37)%10)/40-.12;
+ u.pitch=Math.max(.1,Math.min(2,(p.age<18?1.8:p.g=="F"?1.35:.7)+j));
+ u.rate=({"आळशी":.8,"भित्रा":1.1,"मेहनती":1.05})[p.tr]||.95;
+ u.volume=Math.max(.15,1-bd/16);
+ sub.textContent=p.n+": "+t;sub.style.display="block";
+ u.onend=()=>setTimeout(()=>{if(!ss.speaking)sub.style.display="none"},800);
+ ss.speak(u)},2200);
+window.vtest=()=>{ss.cancel();const v=ss.getVoices(),u=new SpeechSynthesisUtterance("नमस्कार, मी Joel आहे"),vv=voiceFor({g:"M"});
+ if(vv){u.voice=vv;u.lang=vv.lang}else u.lang="hi-IN";u.onerror=e=>show("त्रुटी: "+e.error);ls=Date.now();ss.speak(u);
+ show("व्हॉइस: एकूण "+v.length+", मराठी "+v.filter(x=>/^mr/i.test(x.lang)).length+", हिंदी "+v.filter(x=>/^hi/i.test(x.lang)).length)};
+const _c2=ctlr;ctlr=()=>{_c2();$("ctl").insertAdjacentHTML("beforeend",'<button onclick="vtest()">🗣 आवाज टेस्ट</button>')};
+if(ss.onvoiceschanged!==undefined)ss.onvoiceschanged=()=>{};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)ss.cancel()});
 })();
 
 boot();
