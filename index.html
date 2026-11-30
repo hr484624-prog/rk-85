@@ -37,7 +37,7 @@ h3{font-size:16px;margin-bottom:3px}.th{color:var(--mu);margin:5px 0 8px}
 <div id="ctl"></div>
 <div id="tabs"><button onclick="tab=0;rt()">👤 माहिती</button><button onclick="tab=1;rt()">📜 इतिहास</button><button onclick="tab=2;rt()">🔮 भविष्य</button><button onclick="tab=3;rt()">⏳ टाइम मशीन</button></div>
 <div id="tb"></div>
-<script>const ASSETS={"ch":{},"glb":{}};</script><script>
+<script>const ASSETS={"ch":{},"glb":{}};/* models: joel-mira-3d-city.html madhe aahet */</script><script>
 const $=i=>document.getElementById(i),R=Math.random,rnd=n=>R()*n;
 const W=90,H=90,T=16,DAY=120,SPD=45,YR=36,CX=45,CY=45;
 const PD=[[54,41,4],[26,64,5],[70,70,4]];
@@ -189,16 +189,17 @@ function rebuildStatic(){
  fill(iFa,S.farms,f=>pl(f));
  const cr=[];S.farms.forEach(f=>{cr.push({x:f.x,y:f.y,d:-.2},{x:f.x,y:f.y,d:.2})});
  fill(iCr,cr,c=>{pl(c);dm.position.z+=c.d*TS});
- fill(iWe,S.wells,w=>pl(w));fill(iRo,S.roads,r=>pl(r))}
+ fill(iWe,S.wells,w=>pl(w));rebuildRoads()}
 /* houses */
 const HG=new THREE.Group();sc.add(HG);let hk="";const TPL={},CHM={M:[],F:[]};
-const LET="abcdefgh",LD=[...LET].map(c=>"low-detail-building-"+c),BD=[...LET].map(c=>"building-"+c),SK=[..."abcde"].map(c=>"building-skyscraper-"+c);
-const pickB=(e,i)=>e==1?LD[i%8]:e==2?BD[i%8]:(i%3==0?SK[i%5]:BD[i%8]);
+const LET="abcdefghijklmn",LD=[...LET].map(c=>"low-detail-building-"+c),BD=[...LET].map(c=>"building-"+c),SK=[..."abcde"].map(c=>"building-skyscraper-"+c);
+const SB=[...LET].map(c=>"sub-building-type-"+c);
+const pickB=(e,i)=>e==1?LD[i%14]:e==2?BD[i%14]:(i%3==0?SK[i%5]:BD[i%14]);
 function rebuildHouses(){const e=era(),k=e+"_"+S.houses.length+"_"+Object.keys(TPL).length;if(k==hk)return;hk=k;
  while(HG.children.length)HG.remove(HG.children[0]);
- S.houses.forEach((h,i)=>{const t=TPL[pickB(e,i)];let o;
+ S.houses.forEach((h,i)=>{const city=h.x>=CX,t=e==0?null:TPL[city?pickB(e,i):SB[i%8]];let o;
   if(e==0||!t){o=new THREE.Group();o.add(mesh(new THREE.ConeGeometry(1.8,2.6,6),0x9a6b3c,0,1.3,0))}
-  else{o=t.clone();o.rotation.y=(i%4)*Math.PI/2;if(e==1)o.scale.setScalar(.8)}
+  else{o=t.clone();o.rotation.y=(i%4)*Math.PI/2;if(e==1&&city)o.scale.setScalar(.8)}
   o.position.set((h.x+.5)*TS,0,(h.y+.5)*TS);HG.add(o)})}
 const TG=new THREE.Group();sc.add(TG);let tk=null;
 function rebuildTemple(){const k=S.temple?S.temple.x+","+S.temple.y:"";if(k==tk)return;tk=k;while(TG.children.length)TG.remove(TG.children[0]);if(!S.temple)return;
@@ -208,6 +209,27 @@ function rebuildTemple(){const k=S.temple?S.temple.x+","+S.temple.y:"";if(k==tk)
  TG.add(mesh(new THREE.ConeGeometry(.6,2.2,8),0xfbbf24,0,7.7,0),mesh(new THREE.SphereGeometry(.3,8,6),0xfbbf24,0,8.9,0),B(1,1.8,.2,0x5b3a1a,1.5).translateZ(1.85));
  for(const[x,z]of[[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]])TG.add(mesh(new THREE.CylinderGeometry(.25,.25,3.2,8),0xfff4d6,x,2.4,z));
  TG.position.set((S.temple.x+.5)*TS,0,(S.temple.y+.5)*TS)}
+/* roads (Kenney road kit) */
+const RG=new THREE.Group();sc.add(RG);let rk="";
+function rebuildRoads(){
+ const T0=TPL["rd-road-straight"],k=S.roads.length+"_"+(T0?1:0);if(k==rk)return;rk=k;
+ while(RG.children.length)RG.remove(RG.children[0]);
+ if(!T0){fill(iRo,S.roads,r=>pl(r));return}
+ iRo.count=0;iRo.instanceMatrix.needsUpdate=true;
+ const set=new Set(S.roads.map(r=>r.x+","+r.y)),has=(x,y)=>set.has(x+","+y);
+ S.roads.forEach(r=>{
+  const e=has(r.x+1,r.y),w=has(r.x-1,r.y),s=has(r.x,r.y+1),n=has(r.x,r.y-1),c=e+w+s+n;
+  let m="square",kk=0;
+  if(c==4)m="crossroad";
+  else if(c==3){m="intersection";kk=!n?0:!w?1:!s?2:3}
+  else if(c==2){if(e&&w)m="straight";else if(n&&s){m="straight";kk=1}else{m="bend";kk=(w&&s)?0:(s&&e)?1:(e&&n)?2:3}}
+  else if(c==1){m="end";kk=e?0:n?1:w?2:3}
+  const t=TPL["rd-road-"+m];if(!t)return;
+  const o=t.clone();o.rotation.y=kk*Math.PI/2;o.position.set((r.x+.5)*TS,0,(r.y+.5)*TS);RG.add(o);
+  const L=TPL["rd-light-square"];
+  if(L&&m=="straight"&&(r.x+r.y)%4==0){const l=L.clone(),sd=((r.x+r.y)>>2)%2?1:-1;
+   l.position.set((r.x+.5)*TS+(kk?sd*TS*.42:0),0,(r.y+.5)*TS+(kk?0:sd*TS*.42));l.rotation.y=kk?(sd>0?Math.PI/2:-Math.PI/2):(sd>0?0:Math.PI);RG.add(l)}
+ })}
 /* people */
 const PO={},FR={},DY=[];
 const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.15,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xfde047}));ring.position.y=.12;sc.add(ring);
@@ -263,9 +285,11 @@ const b2a=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;
 function fitB(s,H){const b=new THREE.Box3().setFromObject(s),z=b.getSize(new THREE.Vector3()),w=new THREE.Group(),g=new THREE.Group();
  s.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);w.add(s);w.scale.setScalar(H?H/z.y:3.4/Math.max(z.x,z.z));g.add(w);return g}
 async function loadAll(){
- const P=buf=>new Promise(r=>{try{new THREE.GLTFLoader().parse(buf,"",g=>r(g),()=>r(null))}catch(e){r(null)}});
+ const mgr=new THREE.LoadingManager();mgr.setURLModifier(u=>/colormap/i.test(u)&&ASSETS.tex?ASSETS.tex:u);const P=buf=>new Promise(r=>{try{new THREE.GLTFLoader(mgr).parse(buf,"",g=>r(g),()=>r(null))}catch(e){r(null)}});
  for(const n in ASSETS.ch){const g=await P(b2a(ASSETS.ch[n]));if(g)CHM[n.includes("female")?"F":"M"].push({sc:fitB(g.scene,PH),an:g.animations})}
- for(const n in ASSETS.glb){const g=await P(b2a(ASSETS.glb[n]));if(g)TPL[n]=fitB(g.scene)}
+ const mg=new THREE.LoadingManager();mg.setURLModifier(u=>/colormap\.png$/.test(u)?ASSETS.cmR:u);
+ const PR=buf=>new Promise(r=>{try{new THREE.GLTFLoader(mg).parse(buf,"",g=>r(g),()=>r(null))}catch(e){r(null)}});
+ for(const n in ASSETS.glb){if(n.startsWith("rd-")){const g=await PR(b2a(ASSETS.glb[n]));if(g){const w=new THREE.Group();g.scene.scale.setScalar(TS);w.add(g.scene);TPL[n]=w}}else{const g=await P(b2a(ASSETS.glb[n]));if(g)TPL[n]=fitB(g.scene)}}
  $("ld").remove()}
 let last=performance.now(),ac=1;
 function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;lastSim=Date.now();if(cu>0){const t0=performance.now();while(cu>0&&S.p.length&&performance.now()-t0<30){step(.1);cu-=.1}if(cu<=0||!S.p.length)cu=0}if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<400)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=S.p.length?ffSp:0;ctlr()}}let sd=ff!=null||cu>0?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
