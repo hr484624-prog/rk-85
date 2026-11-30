@@ -77,10 +77,10 @@ function think(p){
  if(e>=1&&!S.temple&&!S.tb&&S.houses.length>=2&&S.wood>=15){const s=spot(2,6);if(s){S.wood-=15;S.tb=1;S.occ[s.y*W+s.x]=3;p.b={k:"T",...s};return goT(p,"build",s,"मंदिर कारागीर")}}
  if(e>=1&&S.wells.length<Math.ceil(n/10)&&S.wood>=5){const s=spot(3,8+S.wells.length*1.5);if(s){S.wood-=5;S.occ[s.y*W+s.x]=3;p.b={k:"w",...s};return goT(p,"build",s,"विहीर खोदणारा")}}
  if(e>=1&&S.farms.length<Math.ceil(n/3)&&S.wood>=4){const s=spot(4,10+S.farms.length*.6);if(s){S.wood-=4;S.occ[s.y*W+s.x]=3;p.b={k:"f",...s};return goT(p,"build",s,"शेतकरी")}}
- if(e>=2&&S.rn<Math.min(160,n*2)&&S.wood>=1){let s;while(S.rn<200&&!(s=roadAt(S.rn++),ok(s.x,s.y)&&!S.occ[s.y*W+s.x]))s=null;if(s){S.wood--;S.occ[s.y*W+s.x]=3;p.b={k:"r",...s};return goT(p,"build",s,"रस्ते कामगार")}}
+ if(e>=1&&S.rn<Math.min(160,n*2)&&S.wood>=1){let s;while(S.rn<200&&!(s=roadAt(S.rn++),ok(s.x,s.y)&&!S.occ[s.y*W+s.x]))s=null;if(s){S.wood--;S.occ[s.y*W+s.x]=3;p.b={k:"r",...s};return goT(p,"build",s,"रस्ते कामगार")}}
  if(S.food<n*3+8){const b=near(S.bush,p.x,p.y,b=>b.f>=1);if(b)return goT(p,"forage",b,"अन्न संग्राहक")}
  if(S.wood<14+n*.5){const t=near(S.trees,p.x,p.y,t=>t.g>=1);if(t)return goT(p,"chop",t,"लाकूडतोड्या")}
- if(e>=2&&S.roads.length>8&&R()<.3&&S.p.filter(q=>q.dr).length<n/6)return go(p,"drive",CX+.5,CY+.5,"ड्रायव्हर");
+ if(e>=1&&S.roads.length>5&&R()<.5&&S.p.filter(q=>q.dr).length<Math.max(1,n/4))return go(p,"drive",CX+.5,CY+.5,"ड्रायव्हर");
  if(S.temple&&R()<.3)return goT(p,"pray",S.temple);
  if(R()<.55){const s=spot(3,Math.min(30,12+n*.15));if(s){S.occ[s.y*W+s.x]=3;p.b={k:R()<.5?"t":"fl",...s};return goT(p,"plant",s,"माळी")}}
  go(p,"chat",CX+rnd(12)-6,CY+rnd(12)-6)}
@@ -212,7 +212,7 @@ function rebuildTemple(){const k=S.temple?S.temple.x+","+S.temple.y:"";if(k==tk)
 /* roads (Kenney road kit) */
 const RG=new THREE.Group();sc.add(RG);let rk="";
 function rebuildRoads(){
- const T0=TPL["rd-road-straight"],k=S.roads.length+"_"+(T0?1:0);if(k==rk)return;rk=k;
+ const T0=TPL["rd-road-straight"],k=S.roads.length+"_"+(T0?1:0)+(TPL["cr-sedan"]?1:0);if(k==rk)return;rk=k;
  while(RG.children.length)RG.remove(RG.children[0]);
  if(!T0){fill(iRo,S.roads,r=>pl(r));return}
  iRo.count=0;iRo.instanceMatrix.needsUpdate=true;
@@ -226,6 +226,9 @@ function rebuildRoads(){
   else if(c==1){m="end";kk=e?0:n?1:w?2:3}
   const t=TPL["rd-road-"+m];if(!t)return;
   const o=t.clone();o.rotation.y=kk*Math.PI/2;o.position.set((r.x+.5)*TS,0,(r.y+.5)*TS);RG.add(o);
+  const PKS=["sedan","sedan-sports","hatchback-sports","suv","suv-luxury","taxi","van"].filter(q=>TPL["cr-"+q]);
+  if(PKS.length&&m=="straight"&&(r.x*7+r.y*13)%7==3){const t=TPL["cr-"+PKS[(r.x+r.y)%PKS.length]].clone(),sd=(r.x+r.y)%2?1:-1;
+   t.position.set((r.x+.5)*TS+(kk?sd*TS*.34:0),0,(r.y+.5)*TS+(kk?0:sd*TS*.34));t.rotation.y=(kk?0:Math.PI/2)+(sd>0?Math.PI:0);RG.add(t)}
   const L=TPL["rd-light-square"];
   if(L&&m=="straight"&&(r.x+r.y)%4==0){const l=L.clone(),sd=((r.x+r.y)>>2)%2?1:-1;
    l.position.set((r.x+.5)*TS+(kk?sd*TS*.42:0),0,(r.y+.5)*TS+(kk?0:sd*TS*.42));l.rotation.y=kk?(sd>0?Math.PI/2:-Math.PI/2):(sd>0?0:Math.PI);RG.add(l)}
@@ -236,7 +239,11 @@ const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.15,24).rotateX(-Math.PI/2)
 function mkPO(p){const g=new THREE.Group(),cap=new THREE.Group();
  cap.add(mesh(new THREE.CylinderGeometry(.35,.4,1.1,8),p.g=="M"?0x2563eb:0xec4899,0,.55,0),mesh(new THREE.SphereGeometry(.3,8,6),0xf1c8a0,0,1.35,0));
  g.add(cap);g.position.set(p.x*TS,0,p.y*TS);sc.add(g);return PO[p.id]={g,cap,m:null,car:null,mv:-1}}
-function mkCar(g){const c=new THREE.Group();c.add(mesh(new THREE.BoxGeometry(1.6,.7,3.2),0xd62828,0,.6,0),mesh(new THREE.BoxGeometry(1.4,.5,1.6),0x1d3557,0,1.15,-.2));g.add(c);return c}
+const DRV=["sedan","sedan-sports","hatchback-sports","suv","suv-luxury","taxi","van","truck","delivery","police","ambulance","firetruck","garbage-truck","race","race-future","tractor","tractor-shovel","kart-oobi","kart-ooli"];
+const carKeys=()=>DRV.filter(k=>TPL["cr-"+k]);
+function mkCar(g,p){const ks=carKeys();
+ if(ks.length){const t=TPL["cr-"+ks[((p&&p.id||0)*7)%ks.length]].clone();t.userData.r=1;g.add(t);return t}
+ const c=new THREE.Group();c.add(mesh(new THREE.BoxGeometry(1.6,.7,3.2),0xd62828,0,.6,0),mesh(new THREE.BoxGeometry(1.4,.5,1.6),0x1d3557,0,1.15,-.2));g.add(c);return c}
 const ANM={forage:"pick-up",plant:"pick-up",drink:"pick-up",chop:"interact-right",build:"interact-right",eat:"emote-yes",eat2:"emote-yes",play:"jump",pray:"sit"};
 function anim(e,n){if(e.cur==n)return;let a=e.acts[n];if(!a){const c=THREE.AnimationClip.findByName(e.v.an,n)||THREE.AnimationClip.findByName(e.v.an,"idle");if(!c)return;a=e.acts[n]=e.mx.clipAction(c);if(n=="die"){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}}
  const o=e.acts[e.cur];a.reset().fadeIn(.2).play();if(o&&o!==a)o.fadeOut(.2);e.cur=n}
@@ -254,7 +261,7 @@ function upPeople(dt){
   g.position.set(x,0,z);g.scale.setScalar(p.age<18?.5+p.age/36:1);
   const mv=dd/dt>.5,sl=p.task=="sleep",h=sl&&near(S.houses,p.x,p.y),ih=h&&Math.hypot(h.x+.5-p.x,h.y+.5-p.y)<1.2,body=o.m?o.m.root:o.cap;
   g.visible=!ih;body.rotation.x=sl?-1.5:0;body.position.y=sl?.3:(p.dr?.35:0);
-  if(p.dr&&!o.car)o.car=mkCar(g);if(o.car)o.car.visible=!!p.dr;body.visible=!p.dr||!!o.m;
+  if(p.dr&&(!o.car||(!o.car.userData.r&&carKeys().length))){if(o.car)g.remove(o.car);o.car=mkCar(g,p)}if(o.car)o.car.visible=!!p.dr;body.visible=!p.dr;
   if(o.m){const t=p.dr?"drive":mv?"walk":(ANM[p.task]||"idle");anim(o.m,t);o.m.mx.update(dt*(t=="walk"?1.8:1))}}
  for(const k in PO)if(!ids.has(+k)){const o=PO[k];delete PO[k];if(o.m){anim(o.m,"die");DY.push({o,t:3})}else sc.remove(o.g)}
  for(let i=DY.length-1;i>=0;i--){const d=DY[i];d.o.m.mx.update(dt);d.t-=dt;if(d.t<=0){sc.remove(d.o.g);relM(d.o.m);DY.splice(i,1)}}
@@ -289,8 +296,10 @@ async function loadAll(){
  for(const n in ASSETS.ch){const g=await P(b2a(ASSETS.ch[n]));if(g)CHM[n.includes("female")?"F":"M"].push({sc:fitB(g.scene,PH),an:g.animations})}
  const mg=new THREE.LoadingManager();mg.setURLModifier(u=>/colormap\.png$/.test(u)?ASSETS.cmR:u);
  const PR=buf=>new Promise(r=>{try{new THREE.GLTFLoader(mg).parse(buf,"",g=>r(g),()=>r(null))}catch(e){r(null)}});
- for(const n in ASSETS.glb){if(n.startsWith("rd-")){const g=await PR(b2a(ASSETS.glb[n]));if(g){const w=new THREE.Group();g.scene.scale.setScalar(TS);w.add(g.scene);TPL[n]=w}}else{const g=await P(b2a(ASSETS.glb[n]));if(g)TPL[n]=fitB(g.scene)}}
- $("ld").remove()}
+ const mc=new THREE.LoadingManager();mc.setURLModifier(u=>/colormap\.png$/.test(u)?ASSETS.cmCar:u);
+ const PC=buf=>new Promise(r=>{try{new THREE.GLTFLoader(mc).parse(buf,"",g=>r(g),()=>r(null))}catch(e){r(null)}});
+ for(const n in ASSETS.glb){if(n.startsWith("cr-")){const g=await PC(b2a(ASSETS.glb[n]));if(g){const w=new THREE.Group();g.scene.scale.setScalar(1.1);w.add(g.scene);TPL[n]=w}}else if(n.startsWith("rd-")){const g=await PR(b2a(ASSETS.glb[n]));if(g){const w=new THREE.Group();g.scene.scale.setScalar(TS);w.add(g.scene);TPL[n]=w}}else{const g=await P(b2a(ASSETS.glb[n]));if(g)TPL[n]=fitB(g.scene)}}
+ {const c=k=>Object.keys(TPL).filter(x=>x.startsWith(k)).length;$("ld").textContent="✅ लोड: इमारती "+Object.keys(TPL).filter(x=>!/^(rd|cr)-/.test(x)).length+" · रस्ते "+c("rd-")+" · गाड्या "+c("cr-");setTimeout(()=>$("ld").remove(),7000)}}
 let last=performance.now(),ac=1;
 function loop(now){const dr=Math.min(.1,(now-last)/1000);last=now;lastSim=Date.now();if(cu>0){const t0=performance.now();while(cu>0&&S.p.length&&performance.now()-t0<30){step(.1);cu-=.1}if(cu<=0||!S.p.length)cu=0}if(ff!=null){const t0=performance.now();while(yr()<ff&&S.p.length&&performance.now()-t0<400)step(.1);if(yr()>=ff||!S.p.length){ff=null;speed=S.p.length?ffSp:0;ctlr()}}let sd=ff!=null||cu>0?0:dr*speed/DAY;while(sd>0){const d=Math.min(.05,sd);step(d);sd-=d}
  ac+=dr;if(ac>.6){ac=0;rebuildStatic();rebuildHouses();rebuildTemple();assign()}
